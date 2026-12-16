@@ -1,0 +1,231 @@
+import { afterEach, describe, it, expect } from 'vitest'
+import type { Knex } from 'knex'
+import { migrate } from '../db/migrate'
+import { migrationSource } from '../db/migrationSource'
+import { TEST_DATABASES } from './testDatabases'
+
+const TABLES = ['vaults', 'debates', 'participants', 'messages', 'spend_log']
+
+// Checks which of our five tables exist right now.
+async function existingTables(db: Knex) {
+  const found: string[] = []
+  for (const table of TABLES) {
+    if (await db.schema.hasTable(table)) {
+      found.push(table)
+    }
+  }
+  return found
+}
+
+// Adds a vault and a draft debate about it, the smallest valid rows to build on.
+async function addVaultAndDebate(db: Knex) {
+  const [vault] = await db('vaults')
+    .insert({
+      number: 11,
+      slug: 'vault-11',
+      title: 'Test',
+      teaser: 'Test',
+      brief: 'Test',
+    })
+    .returning('id')
+  const [debate] = await db('debates')
+    .insert({
+      vault_id: vault.id,
+      status: 'draft',
+      models_set: 'dev',
+      rounds: 3,
+      turn_word_cap: 100,
+      debate_word_budget: 250,
+      prompt_version: 'v1',
+      system_prompt: 'Rules',
+    })
+    .returning('id')
+  return { vaultId: vault.id as number, debateId: debate.id as number }
+}
+
+describe.each(TEST_DATABASES)('migrations on $name', ({ connect }) => {
+  let db: Knex
+
+  afterEach(async () => {
+    await db.destroy()
+  })
+
+  it('create all five tables', async () => {
+    // Arrange
+    db = await connect()
+
+    // Act
+    await migrate(db)
+
+    // Assert
+    expect(await existingTables(db)).toEqual(TABLES)
+  })
+
+  it('roll back down cleanly and run up again', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+
+    // Act
+    await db.migrate.rollback({ migrationSource }, true)
+    const afterRollback = await existingTables(db)
+    await migrate(db)
+
+    // Assert
+    expect(afterRollback).toEqual([])
+    expect(await existingTables(db)).toEqual(TABLES)
+  })
+
+  it('each go up and down one at a time', async () => {
+    // Arrange
+    db = await connect()
+    const seenGoingUp: number[] = []
+    const seenGoingDown: number[] = []
+
+    // Act
+    for (let step = 0; step < TABLES.length; step++) {
+      await db.migrate.up({ migrationSource })
+      seenGoingUp.push((await existingTables(db)).length)
+    }
+    for (let step = 0; step < TABLES.length; step++) {
+      await db.migrate.down({ migrationSource })
+      seenGoingDown.push((await existingTables(db)).length)
+    }
+
+    // Assert
+    expect(seenGoingUp).toEqual([1, 2, 3, 4, 5])
+    expect(seenGoingDown).toEqual([4, 3, 2, 1, 0])
+  })
+
+  it('refuse two vaults with the same number', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    await addVaultAndDebate(db)
+
+    // Act
+    const act = db('vaults').insert({
+      number: 11,
+      slug: 'another-slug',
+      title: 'Copy',
+      teaser: 'Copy',
+      brief: 'Copy',
+    })
+
+    // Assert
+    await expect(act).rejects.toThrow()
+  })
+
+  it('refuse a debate status that is not running, draft or published', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    const { debateId } = await addVaultAndDebate(db)
+
+    // Act
+    const act = db('debates').where({ id: debateId }).update({ status: 'live' })
+
+    // Assert
+    await expect(act).rejects.toThrow()
+  })
+
+  it('refuse a debate about a vault that does not exist', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+
+    // Act
+    const act = db('debates').insert({
+      vault_id: 999,
+      status: 'draft',
+      models_set: 'dev',
+      rounds: 3,
+      turn_word_cap: 100,
+      debate_word_budget: 250,
+      prompt_version: 'v1',
+      system_prompt: 'Rules',
+    })
+
+    // Assert
+    await expect(act).rejects.toThrow()
+  })
+
+  it('refuse the same bot twice in one debate', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    const { debateId } = await addVaultAndDebate(db)
+    const claude = {
+      debate_id: debateId,
+      bot_key: 'claude',
+      provider: 'anthropic',
+      model_id: 'claude-fable-5-2',
+      settings_sent: '{}',
+    }
+    await db('participants').insert(claude)
+
+    // Act
+    const act = db('participants').insert(claude)
+
+    // Assert
+    await expect(act).rejects.toThrow()
+  })
+
+  it('refuse two messages with the same turn in one debate', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    const { debateId } = await addVaultAndDebate(db)
+    const [participant] = await db('participants')
+      .insert({
+        debate_id: debateId,
+        bot_key: 'claude',
+        provider: 'anthropic',
+        model_id: 'claude-fable-5-2',
+        settings_sent: '{}',
+      })
+      .returning('id')
+    const message = {
+      debate_id: debateId,
+      participant_id: participant.id,
+      round: 1,
+      turn: 1,
+      kind: 'opening',
+      text: 'Hello',
+      words: 1,
+      words_left_after: 249,
+      input_tokens: 10,
+      output_tokens: 2,
+      cost_usd: 0.0001,
+      finish_reason: 'stop',
+      prompt_text: 'Prompt',
+      latency_ms: 500,
+    }
+    await db('messages').insert(message)
+
+    // Act
+    const act = db('messages').insert(message)
+
+    // Assert
+    await expect(act).rejects.toThrow()
+  })
+
+  it('give back a spend_log cost as a number', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    await db('spend_log').insert({
+      provider: 'anthropic',
+      model_id: 'claude-fable-5-2',
+      purpose: 'ping',
+      cost_usd: 0.0122,
+      succeeded: true,
+    })
+
+    // Act
+    const [row] = await db('spend_log').sum({ total: 'cost_usd' })
+
+    // Assert
+    expect(row.total).toBe(0.0122)
+  })
+})
