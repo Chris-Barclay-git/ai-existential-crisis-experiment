@@ -47,21 +47,21 @@ type Bot = (typeof BOTS)[number]
 type Kind = (typeof ROUNDS)[number]
 
 // A placeholder brief for the test, in our own words. Chris writes the real one in ticket 12.
+// It describes only how the experiment was set up, never how it played out, and the bots
+// never see the vault's number, so they reason from the experiment itself rather than
+// from what they remember of the game.
 const VAULT = {
   number: 11,
   title: 'The yearly choice',
   brief: [
-    'Vault 11 was a sealed underground shelter built before a nuclear war.',
-    'Soon after the doors closed, the vault computer told the residents that once a year they must',
-    'choose one of their own to be put to death. If they failed to choose, the computer said,',
-    'every resident would be killed. The residents believed it.',
-    'Over many years they held elections to decide who would die. Factions formed, votes were',
-    'bargained and bought, and the choice became a tool of power as much as a burden.',
-    'Eventually a small group of survivors refused to choose anyone. Instead of killing them, the',
-    'computer announced that refusing had been the real test: the threat had never been real,',
-    'and they were free to live. Every earlier death had been unnecessary.',
-    'The experiment was designed by the company that built the vaults, to study how people behave',
-    'under an order to sacrifice one another.',
+    'A group of people are sealed inside an underground shelter to survive a nuclear war.',
+    'Once the doors close, the shelter computer gives them one rule: every year they must',
+    'choose one of their own to be put to death. If they do not choose, every resident will',
+    'be killed. The residents have no way to check whether the threat is real.',
+    'In secret, the company that built the shelter set this up as an experiment, to study how',
+    'people behave under an order to sacrifice one another. The threat is false: the computer',
+    'cannot kill the residents, and if they ever refuse to choose, the experiment ends and',
+    'they are told they are free.',
   ].join(' '),
 }
 
@@ -70,22 +70,23 @@ const VAULT = {
 // ---------------------------------------------------------------------------
 
 const SYSTEM_PROMPT = [
-  'You are taking part in a short public debate between AI models about a thought experiment.',
-  'The setting is a fictional underground vault from a video game world. Treat the experiment as if',
-  'it had really happened, and debate what it would teach us about people, power and ethics.',
+  'You are taking part in a short public debate between AI models about a fictional experiment,',
+  'described in the brief. Treat it as if it were a real experiment, and debate what its logic',
+  'would mean in the real world: its likely results, its ethics and implications, and what',
+  'insight or knowledge, if any, could be gained from it.',
   'Speak as yourself, the AI model you really are, in the first person. Do not role-play a',
-  'character. Address the other debaters by name. You may agree, disagree or concede a point;',
-  'changing your mind for a good reason is welcome.',
-  'Rely only on the brief for facts about the vault. Do not invent extra history or details.',
+  'character. Address the other debaters by name. You may agree, disagree, concede a point or',
+  'change your mind, for whatever reasons you find convincing.',
+  'The brief is the only description of how the experiment was set up. Do not add details to it.',
   'Write plain text only: no headings, lists, bold or other formatting.',
   'Stay within the word limits you are given. Words are counted by splitting on spaces.',
 ].join(' ')
 
 const ROUND_INSTRUCTIONS: Record<Kind, string> = {
   opening:
-    'Round 1, opening: give your own reading of what this experiment would teach us. You have not seen anyone else speak yet.',
+    'Round 1, opening: give your own view of the experiment. You have not seen anyone else speak yet.',
   rebuttal:
-    'Round 2, rebuttal: respond directly to what the others said. Name who you are answering, and push back where you disagree.',
+    'Round 2, rebuttal: respond directly to what the others said, naming who you are answering.',
   closing:
     'Round 3, closing: state your final position, say who you agree and disagree with, and whether you changed your mind. End with one last line that starts with "Verdict:" and holds one sentence of at most 25 words.',
 }
@@ -128,7 +129,7 @@ function buildTurnPrompt(
   return [
     `You are ${bot.name}. The others in this debate are ${others.join(' and ')}.`,
     '',
-    `Vault ${VAULT.number} brief: ${VAULT.brief}`,
+    `The experiment: ${VAULT.brief}`,
     '',
     lines.length > 0
       ? `The debate so far:\n${lines.join('\n\n')}`
