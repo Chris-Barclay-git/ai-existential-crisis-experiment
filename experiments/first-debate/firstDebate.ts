@@ -1,6 +1,6 @@
 // A rough, throwaway test: Claude and GPT debate one vault in the terminal, so we can read a
-// real transcript and tune the prompts before building anything else (docs/PLAN.md,
-// "Test one debate first"). The real runner, adapters and tests come later, ticket by ticket.
+// real transcript and tune the prompts before building anything else. The real runner,
+// adapters and tests come later, ticket by ticket.
 //
 //   npm run fake   free: fake bots, no provider is called
 //   npm run real   costs money: calls Claude Fable 5.2 and GPT-6.3 Astra
