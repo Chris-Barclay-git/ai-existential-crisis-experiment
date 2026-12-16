@@ -7,3 +7,6 @@ node_modules
 
 # What scripts/build-vercel.mjs builds for Vercel
 .vercel
+
+# What Vite builds
+client/dist
