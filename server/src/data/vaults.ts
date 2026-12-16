@@ -2,9 +2,9 @@ import type { VaultContent } from '../types/vault'
 
 // The three vaults, in our own words. Briefs describe only how each experiment was set up,
 // never how it played out in the game, and the bots never see the vault number.
-// Vault 11's brief is the one tested in the first two-bot debates. Vaults 81 and 95 have
-// placeholder briefs until Chris writes them (ticket 27). After changing anything here,
-// run `npm run seed` to update the database.
+// Vault 11's brief is the one tested in the first two-bot debates. The briefs for vaults 81
+// and 95 are drafts for Chris to review. After changing anything here, run `npm run seed`
+// to update the database.
 export const VAULTS: VaultContent[] = [
   {
     number: 11,
@@ -28,7 +28,15 @@ export const VAULTS: VaultContent[] = [
     title: 'The hidden ward',
     teaser:
       'An ordinary shelter, and a sealed lab that plans to study disease on the people living there.',
-    brief: 'Placeholder brief: Chris writes this one in ticket 27.',
+    brief: [
+      'A group of families are sealed inside an underground shelter to survive a nuclear war.',
+      'As far as they know, it is an ordinary shelter. Behind a sealed wall is a hidden',
+      'laboratory, staffed by scientists who answer to the company that built the shelter.',
+      'The lab holds samples of many dangerous diseases. The company plans for the scientists',
+      'to secretly infect residents with these diseases, study how the illnesses spread and how',
+      'the body fights them, and use what they learn to develop cures, perhaps one cure for',
+      'every disease. The residents have not agreed to this and do not know the lab exists.',
+    ].join(' '),
   },
   {
     number: 95,
@@ -36,6 +44,15 @@ export const VAULTS: VaultContent[] = [
     title: 'The planted temptation',
     teaser:
       'A shelter for people recovering from addiction, with a secret supply waiting to be found.',
-    brief: 'Placeholder brief: Chris writes this one in ticket 27.',
+    brief: [
+      'A group of people recovering from drug addiction are sealed inside an underground',
+      'shelter to survive a nuclear war. The shelter is run as a treatment centre: the',
+      'residents are promised a drug-free life, with care and support to stay clean.',
+      'In secret, the company that built the shelter set this up as an experiment. A supply',
+      'of drugs is hidden inside the shelter, and one of the staff is working for the company.',
+      'After five years, when the residents have been clean the longest, that staff member is',
+      'to release the hidden supply, so the company can study how people in recovery respond',
+      'when temptation returns. The residents do not know about the supply or the plan.',
+    ].join(' '),
   },
 ]
