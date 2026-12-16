@@ -1,0 +1,7 @@
+# Files Prettier leaves alone: installed packages, builds, lock files and the plan as written.
+node_modules
+client/dist
+.vercel
+package-lock.json
+docs/PLAN.md
+experiments
