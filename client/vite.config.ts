@@ -4,8 +4,8 @@ import { defineConfig } from 'vitest/config'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // passWithNoTests lets `npm run check` pass until ticket 2 adds the first tests.
-  test: { environment: 'node', passWithNoTests: true },
+  // Tests run in jsdom, a pretend browser, so components can be drawn without one.
+  test: { environment: 'jsdom', setupFiles: ['./src/tests/setup.ts'] },
   server: {
     // While developing, the Vite server sends /api requests on to the Express server.
     proxy: {

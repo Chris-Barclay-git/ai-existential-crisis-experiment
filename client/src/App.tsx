@@ -1,4 +1,6 @@
-// The whole site. For now it only shows the name; ticket 2 adds the placeholder page.
+import { HomePage } from './pages/HomePage/HomePage'
+
+// The whole site. It shows the home page for now; React Router comes in with the second page.
 export function App() {
-  return <h1>AI Existential Crisis Experiment</h1>
+  return <HomePage />
 }
