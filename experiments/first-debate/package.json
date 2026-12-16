@@ -1,0 +1,20 @@
+{
+  "name": "first-debate",
+  "private": true,
+  "description": "A rough two-bot debate in the terminal, to test the prompts before building the site",
+  "type": "module",
+  "scripts": {
+    "fake": "tsx firstDebate.ts",
+    "real": "tsx --env-file=../../server/.env firstDebate.ts --real",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "openai": "^7.76.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
