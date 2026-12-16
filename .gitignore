@@ -1,0 +1,9 @@
+node_modules
+# Secrets: the five AI provider keys and the database passwords. Never commit these.
+.env
+.env.*
+!.env.example
+.neon
+
+# What scripts/build-vercel.mjs builds for Vercel
+.vercel
