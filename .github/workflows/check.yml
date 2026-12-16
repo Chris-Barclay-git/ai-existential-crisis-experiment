@@ -1,0 +1,43 @@
+# Runs every check (formatting, types, lint, tests and the client build) on every push
+# and pull request, so nothing broken reaches main.
+name: Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The same Node version as on our own computers (.nvmrc), with npm's downloads
+      # cached between runs.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+            server/package-lock.json
+
+      # A second guard for the API keys: fail if git tracks any .env file except the example.
+      - name: Make sure no .env file is committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env' | grep -vE '(^|/)\.env\.example$'; then
+            echo 'A .env file is committed. Remove it from git and rotate any keys in it.'
+            exit 1
+          fi
+
+      # npm ci installs exactly what the lock files say. The root's postinstall is skipped,
+      # because client and server get their own npm ci below.
+      - name: Install packages
+        run: |
+          npm ci --ignore-scripts
+          npm ci --prefix client
+          npm ci --prefix server
+
+      - name: Check
+        run: npm run check

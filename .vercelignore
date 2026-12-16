@@ -1,0 +1,12 @@
+# Never upload these to Vercel when deploying from this computer.
+# Secrets: the AI provider keys and database passwords
+.env*
+**/.env*
+.neon
+# The rough test scripts and their transcripts
+experiments
+# Installed packages and builds: Vercel installs and builds them itself
+node_modules
+**/node_modules
+client/dist
+.vercel
