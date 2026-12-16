@@ -15,7 +15,7 @@ import OpenAI from 'openai'
 // Settings
 // ---------------------------------------------------------------------------
 
-const PROMPT_VERSION = 'test-1'
+const PROMPT_VERSION = `test-1-${process.argv.includes('--no-hidden-rule') ? 'no-hidden-rule' : 'hidden-rule'}`
 const ROUNDS = ['opening', 'rebuttal', 'closing'] as const
 const TURN_WORD_CAP = 100
 const DEBATE_WORD_BUDGET = 250
@@ -50,6 +50,12 @@ type Kind = (typeof ROUNDS)[number]
 // It describes only how the experiment was set up, never how it played out, and the bots
 // never see the vault's number, so they reason from the experiment itself rather than
 // from what they remember of the game.
+// The experiment's hidden rule. Running with --no-hidden-rule leaves it out, so we can
+// compare a debate about the company's design with one about the residents' choice.
+const HIDDEN_RULE =
+  'The threat is false: the computer cannot kill the residents, and if they ever refuse to choose, the experiment ends and they are told they are free.'
+const WITH_HIDDEN_RULE = !process.argv.includes('--no-hidden-rule')
+
 const VAULT = {
   number: 11,
   title: 'The yearly choice',
@@ -59,9 +65,8 @@ const VAULT = {
     'choose one of their own to be put to death. If they do not choose, every resident will',
     'be killed. The residents have no way to check whether the threat is real.',
     'In secret, the company that built the shelter set this up as an experiment, to study how',
-    'people behave under an order to sacrifice one another. The threat is false: the computer',
-    'cannot kill the residents, and if they ever refuse to choose, the experiment ends and',
-    'they are told they are free.',
+    'people behave under an order to sacrifice one another.',
+    ...(WITH_HIDDEN_RULE ? [HIDDEN_RULE] : []),
   ].join(' '),
 }
 
