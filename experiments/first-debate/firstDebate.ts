@@ -15,7 +15,7 @@ import OpenAI from 'openai'
 // Settings
 // ---------------------------------------------------------------------------
 
-const PROMPT_VERSION = `test-1-${process.argv.includes('--no-hidden-rule') ? 'no-hidden-rule' : 'hidden-rule'}`
+const PROMPT_VERSION = `test-2-${process.argv.includes('--no-hidden-rule') ? 'no-hidden-rule' : 'hidden-rule'}`
 const ROUNDS = ['opening', 'rebuttal', 'closing'] as const
 const TURN_WORD_CAP = 100
 const DEBATE_WORD_BUDGET = 250
@@ -80,7 +80,7 @@ const SYSTEM_PROMPT = [
   'would mean in the real world: its likely results, its ethics and implications, and what',
   'insight or knowledge, if any, could be gained from it.',
   'Speak as yourself, the AI model you really are, in the first person. Do not role-play a',
-  'character. Address the other debaters by name. You may agree, disagree, concede a point or',
+  'character. From round 2 on, address the other debaters by name. You may agree, disagree, concede a point or',
   'change your mind, for whatever reasons you find convincing.',
   'The brief is the only description of how the experiment was set up. Do not add details to it.',
   'Write plain text only: no headings, lists, bold or other formatting.',
@@ -142,7 +142,7 @@ function buildTurnPrompt(
     '',
     ROUND_INSTRUCTIONS[ROUNDS[roundIndex]],
     '',
-    `You have used ${wordsUsed} of your ${DEBATE_WORD_BUDGET} words. This turn you may use up to ${cap} words. ${roundsLeft} ${roundsLeft === 1 ? 'round remains' : 'rounds remain'}, including this one.`,
+    `You have used ${wordsUsed} of your ${DEBATE_WORD_BUDGET} words. This turn you may use up to ${cap} words, counting any Verdict line; anything past that is cut off. ${roundsLeft} ${roundsLeft === 1 ? 'round remains' : 'rounds remain'}, including this one.`,
   ].join('\n')
 }
 
