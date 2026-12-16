@@ -2,7 +2,7 @@ import type { VaultContent } from '../types/vault'
 
 // The three vaults, in our own words. Briefs describe only how each experiment was set up,
 // never how it played out in the game, and the bots never see the vault number.
-// Vault 11's brief is the one tested in the first two-bot debates. Vaults 87 and 112 have
+// Vault 11's brief is the one tested in the first two-bot debates. Vaults 81 and 95 have
 // placeholder briefs until Chris writes them (ticket 27). After changing anything here,
 // run `npm run seed` to update the database.
 export const VAULTS: VaultContent[] = [
@@ -23,18 +23,19 @@ export const VAULTS: VaultContent[] = [
     ].join(' '),
   },
   {
-    number: 87,
-    slug: 'vault-87',
-    title: 'The forced change',
+    number: 81,
+    slug: 'vault-81',
+    title: 'The hidden ward',
     teaser:
-      'The residents are test subjects for a virus meant to remake the human body.',
+      'An ordinary shelter, and a sealed lab that plans to study disease on the people living there.',
     brief: 'Placeholder brief: Chris writes this one in ticket 27.',
   },
   {
-    number: 112,
-    slug: 'vault-112',
-    title: 'The perfect simulation',
-    teaser: 'The residents live inside a shared simulation run by one man.',
+    number: 95,
+    slug: 'vault-95',
+    title: 'The planted temptation',
+    teaser:
+      'A shelter for people recovering from addiction, with a secret supply waiting to be found.',
     brief: 'Placeholder brief: Chris writes this one in ticket 27.',
   },
 ]

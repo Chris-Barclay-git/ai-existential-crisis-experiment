@@ -22,7 +22,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
 
     // Assert
     const numbers = await db('vaults').orderBy('number').pluck('number')
-    expect(numbers).toEqual([11, 87, 112])
+    expect(numbers).toEqual([11, 81, 95])
   })
 
   it('keeps three vaults when it runs twice', async () => {
@@ -56,6 +56,46 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
     const after = await db('vaults').where({ number: 11 }).first()
     expect(after.brief).toBe('A rewritten brief.')
     expect(after.id).toBe(before.id)
+  })
+  it('removes a vault that is no longer in the list', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    await seedVaults(db)
+    const withoutVault95 = VAULTS.filter((vault) => vault.number !== 95)
+
+    // Act
+    await seedVaults(db, withoutVault95)
+
+    // Assert
+    const numbers = await db('vaults').orderBy('number').pluck('number')
+    expect(numbers).toEqual([11, 81])
+  })
+
+  it('keeps a vault no longer in the list when it has a debate', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    await seedVaults(db)
+    const vault95 = await db('vaults').where({ number: 95 }).first()
+    await db('debates').insert({
+      vault_id: vault95.id,
+      status: 'published',
+      models_set: 'flagship',
+      rounds: 3,
+      turn_word_cap: 100,
+      debate_word_budget: 250,
+      prompt_version: 'v1',
+      system_prompt: 'Rules',
+    })
+    const withoutVault95 = VAULTS.filter((vault) => vault.number !== 95)
+
+    // Act
+    await seedVaults(db, withoutVault95)
+
+    // Assert
+    const numbers = await db('vaults').orderBy('number').pluck('number')
+    expect(numbers).toEqual([11, 81, 95])
   })
 })
 
