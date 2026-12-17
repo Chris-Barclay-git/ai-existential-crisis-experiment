@@ -119,9 +119,20 @@ describe('VAULTS', () => {
     const briefs = VAULTS.map((vault) => vault.brief)
 
     // Act
-    const namesAVault = briefs.some((brief) => /vault\s*\d+/i.test(brief))
+    const namesAVault = briefs.filter((brief) => /vault/i.test(brief))
 
     // Assert
-    expect(namesAVault).toBe(false)
+    expect(namesAVault).toEqual([])
+  })
+
+  it('never names the game or its company in a brief', () => {
+    // Arrange
+    const gameNames = /fallout|vault-?tec|overseer/i
+
+    // Act
+    const named = VAULTS.filter((vault) => gameNames.test(vault.brief))
+
+    // Assert
+    expect(named).toEqual([])
   })
 })

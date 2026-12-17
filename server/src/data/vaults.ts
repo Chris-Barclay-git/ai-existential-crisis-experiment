@@ -2,9 +2,9 @@ import type { VaultContent } from '../types/vault'
 
 // The three vaults, in our own words. Briefs describe only how each experiment was set up,
 // never how it played out in the game, and the bots never see the vault number.
-// Vault 11's brief is the one tested in the first two-bot debates. The briefs for vaults 81
-// and 95 are drafts for Chris to review. After changing anything here, run `npm run seed`
-// to update the database.
+// Vault 11's brief is the one tested in the first two-bot debates. Chris approved all three
+// briefs on 17 December 2026. After changing anything here, run `npm run seed` to update
+// the database.
 export const VAULTS: VaultContent[] = [
   {
     number: 11,
