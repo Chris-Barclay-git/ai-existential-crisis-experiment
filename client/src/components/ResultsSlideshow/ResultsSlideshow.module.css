@@ -30,8 +30,18 @@
   background: var(--surface-strong);
 }
 
-.pause {
-  margin-right: auto;
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.controls .step {
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.3rem;
+  line-height: 1;
 }
 
 .count {

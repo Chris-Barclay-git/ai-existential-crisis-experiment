@@ -51,28 +51,35 @@ export function ResultsSlideshow({ slides }: { slides: Slide[] }) {
             <button
               type="button"
               className={styles.pause}
+              aria-label={
+                state.isPaused ? 'Play the slideshow' : 'Pause the slideshow'
+              }
               onClick={() => send({ type: state.isPaused ? 'play' : 'pause' })}
             >
-              {state.isPaused ? 'Play the slideshow' : 'Pause the slideshow'}
+              {state.isPaused ? 'Play' : 'Pause'}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => send({ type: 'previous' })}
-            aria-label="Previous slide"
-          >
-            ‹ Previous
-          </button>
-          <span className={styles.count} aria-hidden="true">
-            {state.index + 1} / {slides.length}
-          </span>
-          <button
-            type="button"
-            onClick={() => send({ type: 'next' })}
-            aria-label="Next slide"
-          >
-            Next ›
-          </button>
+          <div className={styles.steps}>
+            <button
+              type="button"
+              className={styles.step}
+              onClick={() => send({ type: 'previous' })}
+              aria-label="Previous slide"
+            >
+              ‹
+            </button>
+            <span className={styles.count} aria-hidden="true">
+              {state.index + 1} / {slides.length}
+            </span>
+            <button
+              type="button"
+              className={styles.step}
+              onClick={() => send({ type: 'next' })}
+              aria-label="Next slide"
+            >
+              ›
+            </button>
+          </div>
         </div>
       )}
 

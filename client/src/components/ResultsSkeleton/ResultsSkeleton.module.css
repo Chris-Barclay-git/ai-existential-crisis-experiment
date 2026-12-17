@@ -1,5 +1,9 @@
 .skeleton {
   min-height: 22rem;
+  padding: var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 /* Heard by screen readers, but not seen. */

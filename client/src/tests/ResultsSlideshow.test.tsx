@@ -75,11 +75,14 @@ describe('ResultsSlideshow', () => {
     expect(carousel).toHaveAttribute('aria-roledescription', 'carousel')
     expect(onScreen()).toBe('Vault 11 title')
     expect(screen.getByRole('group')).toHaveAccessibleName('1 of 3')
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'Pause the slideshow',
-      '‹ Previous',
-      'Next ›',
-    ])
+    expect(
+      screen
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Pause the slideshow', 'Previous slide', 'Next slide'])
+    expect(
+      screen.getByRole('button', { name: 'Pause the slideshow' }),
+    ).toHaveTextContent('Pause')
   })
 
   it('moves on by itself, wrapping back to the first, without interrupting screen readers', () => {
