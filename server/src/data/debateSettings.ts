@@ -12,3 +12,14 @@ export const MAX_TOKENS = 4000
 
 // The ceiling for the one retry after a reply that ran out of room with no text.
 export const RETRY_MAX_TOKENS = 8000
+
+// The most words a bot may use in one turn.
+export const TURN_WORD_CAP = 100
+
+// The most words a bot may use in the whole debate. Less than three full turns, so every
+// bot has to save words somewhere.
+export const DEBATE_WORD_BUDGET = 250
+
+// Below this many words left, a closing turn is told to give one short line and its
+// verdict only.
+export const LOW_WORDS = 30
