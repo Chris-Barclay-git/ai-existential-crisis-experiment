@@ -1,3 +1,4 @@
+import type { DebateHighlight } from './debateHighlight'
 import type { ModelPrice, BotKey, ModelSetName, Provider } from './models'
 
 // One bot's totals for a debate, for its stats panel.
@@ -69,4 +70,5 @@ export interface DebateView {
   }
   participants: ParticipantView[]
   messages: MessageView[]
+  highlights: DebateHighlight[] // our summary of what they argued about; empty if none
 }
