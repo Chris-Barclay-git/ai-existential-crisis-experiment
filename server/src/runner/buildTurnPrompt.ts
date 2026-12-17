@@ -29,14 +29,14 @@ function joinNames(names: string[]): string {
 }
 
 // One earlier message as a line of the transcript, with the bot's own messages marked
-// "(you)". A closing turn keeps its verdict, because that is part of what was said.
+// "(you)". Messages are shown exactly as saved, so a closing turn keeps its Verdict line,
+// because that is part of what was said.
 function transcriptLine(entry: TranscriptEntry, bot: BotKey): string {
   const name = `${BOT_NAMES[entry.bot]}${entry.bot === bot ? ' (you)' : ''}`
   if (entry.kind === 'no_reply') {
     return `[Round ${entry.round}] ${name} did not reply this turn.`
   }
-  const verdict = entry.verdict ? `\nVerdict: ${entry.verdict}` : ''
-  return `[Round ${entry.round}] ${name}: ${entry.text}${verdict}`
+  return `[Round ${entry.round}] ${name}: ${entry.text}`
 }
 
 // Builds the prompt one bot sees on one turn: who it is and who else is debating, the

@@ -8,6 +8,5 @@ export interface TranscriptEntry {
   round: number // 1 to 3
   bot: BotKey
   kind: RoundKind | 'no_reply'
-  text: string // the saved reply, without its verdict
-  verdict: string | null // closing turns only
+  text: string // the reply as saved: a closing turn's text already ends with its Verdict line
 }

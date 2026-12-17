@@ -25,14 +25,12 @@ const ROUND_1: TranscriptEntry[] = [
     bot: 'gemini',
     kind: 'opening',
     text: 'I think it fails.',
-    verdict: null,
   },
   {
     round: 1,
     bot: 'grok',
     kind: 'opening',
     text: 'It reveals obedience.',
-    verdict: null,
   },
 ]
 
@@ -112,7 +110,7 @@ describe('buildTurnPrompt', () => {
   it('shows a turn a bot missed', () => {
     // Arrange
     const missed: TranscriptEntry[] = [
-      { round: 2, bot: 'gpt', kind: 'no_reply', text: '', verdict: null },
+      { round: 2, bot: 'gpt', kind: 'no_reply', text: '' },
     ]
 
     // Act
@@ -122,15 +120,14 @@ describe('buildTurnPrompt', () => {
     expect(prompt).toContain('[Round 2] GPT did not reply this turn.')
   })
 
-  it('keeps an earlier closing turn’s verdict, as part of what was said', () => {
+  it('shows an earlier closing turn as saved, its Verdict line once', () => {
     // Arrange
     const closed: TranscriptEntry[] = [
       {
         round: 3,
         bot: 'claude',
         kind: 'closing',
-        text: 'I stand by my view.',
-        verdict: 'The experiment is indefensible.',
+        text: 'I stand by my view.\n\nVerdict: The experiment is indefensible.',
       },
     ]
 
@@ -139,8 +136,9 @@ describe('buildTurnPrompt', () => {
 
     // Assert
     expect(prompt).toContain(
-      '[Round 3] Claude: I stand by my view.\nVerdict: The experiment is indefensible.',
+      '[Round 3] Claude: I stand by my view.\n\nVerdict: The experiment is indefensible.',
     )
+    expect(prompt.match(/Verdict: The experiment/g)).toHaveLength(1)
   })
 
   it('gives each round its own instruction', () => {
