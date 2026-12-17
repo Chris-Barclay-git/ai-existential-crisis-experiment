@@ -47,6 +47,7 @@ export function DebatePage() {
           <ChatRoom
             messages={state.debate.messages}
             participants={state.debate.participants}
+            wordBudget={state.debate.debate.debateWordBudget}
           />
         </>
       )}

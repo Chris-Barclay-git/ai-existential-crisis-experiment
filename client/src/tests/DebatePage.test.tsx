@@ -7,7 +7,7 @@ import type { Debate } from '../types/debate'
 // A debate with one message, in a status.
 function aDebate(status: 'draft' | 'published' = 'published'): Debate {
   return {
-    debate: { id: 1, status },
+    debate: { id: 1, status, debateWordBudget: 250 },
     vault: {
       number: 11,
       slug: 'vault-11',
