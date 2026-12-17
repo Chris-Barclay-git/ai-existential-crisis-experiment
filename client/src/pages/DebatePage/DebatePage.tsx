@@ -1,18 +1,22 @@
 import { Link, useParams } from 'react-router'
 import { BotStats } from '../../components/BotStats/BotStats'
 import { ChatRoom } from '../../components/ChatRoom/ChatRoom'
+import { DebateHighlights } from '../../components/DebateHighlights/DebateHighlights'
 import { VerdictList } from '../../components/VerdictList/VerdictList'
 import { useDebate } from '../../hooks/useDebate'
 import { closingVerdicts } from '../../lib/closingVerdicts'
 import styles from './DebatePage.module.css'
 
 // A vault's page: the vault's title and the experiment as the bots were given it, where
-// each bot landed, then the debate as a group chat that replays, then each bot's stats
+// each bot landed and what they argued about, then the debate as a group chat that replays, then each bot's stats
 // behind the scenes. Drafts
 // only reach this page on Chris's computer, so one is labelled as a draft.
 export function DebatePage() {
   const { slug = '' } = useParams()
   const state = useDebate(slug)
+  // An answer cached before the summaries existed has none, so it counts as an empty list.
+  const highlights =
+    state.status === 'ready' ? (state.debate.highlights ?? []) : []
   const verdicts =
     state.status === 'ready'
       ? closingVerdicts(
@@ -64,6 +68,10 @@ export function DebatePage() {
               <h2 id="verdicts-heading">Where they landed</h2>
               <VerdictList verdicts={verdicts} />
             </section>
+          )}
+
+          {highlights.length > 0 && (
+            <DebateHighlights highlights={highlights} />
           )}
 
           <ChatRoom

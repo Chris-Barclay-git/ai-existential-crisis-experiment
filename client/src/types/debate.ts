@@ -1,6 +1,8 @@
 // The shapes the API sends for a debate, as the site sees them. They match the server's
 // types/debateView.ts and types/debatePrompts.ts.
 
+import type { DebateHighlight } from './debateHighlight'
+
 export type BotKey = 'claude' | 'gpt' | 'gemini' | 'grok'
 export type RoundKind = 'opening' | 'rebuttal' | 'closing'
 
@@ -74,4 +76,5 @@ export interface Debate {
   }
   participants: Participant[]
   messages: Message[]
+  highlights: DebateHighlight[] // our summary of what they argued about; empty if none
 }
