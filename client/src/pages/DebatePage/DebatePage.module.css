@@ -54,6 +54,19 @@
   margin: 0;
 }
 
+.verdicts {
+  margin-bottom: var(--space);
+  margin-top: var(--space);
+  padding: var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.verdicts h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
 .stats {
   display: grid;
   gap: var(--space);

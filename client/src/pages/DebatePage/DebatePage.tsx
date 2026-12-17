@@ -1,15 +1,26 @@
 import { Link, useParams } from 'react-router'
 import { BotStats } from '../../components/BotStats/BotStats'
 import { ChatRoom } from '../../components/ChatRoom/ChatRoom'
+import { VerdictList } from '../../components/VerdictList/VerdictList'
 import { useDebate } from '../../hooks/useDebate'
+import { closingVerdicts } from '../../lib/closingVerdicts'
 import styles from './DebatePage.module.css'
 
-// A vault's page: the vault's title and the experiment as the bots were given it, then the
-// debate as a group chat that replays, then each bot's stats behind the scenes. Drafts
+// A vault's page: the vault's title and the experiment as the bots were given it, where
+// each bot landed, then the debate as a group chat that replays, then each bot's stats
+// behind the scenes. Drafts
 // only reach this page on Chris's computer, so one is labelled as a draft.
 export function DebatePage() {
   const { slug = '' } = useParams()
   const state = useDebate(slug)
+  const verdicts =
+    state.status === 'ready'
+      ? closingVerdicts(
+          state.debate.messages,
+          state.debate.participants,
+          state.debate.debate.rounds,
+        )
+      : []
 
   return (
     <main className={styles.page}>
@@ -44,6 +55,16 @@ export function DebatePage() {
             <h2 id="brief-heading">The experiment</h2>
             <p>{state.debate.vault.brief}</p>
           </section>
+
+          {verdicts.length > 0 && (
+            <section
+              className={styles.verdicts}
+              aria-labelledby="verdicts-heading"
+            >
+              <h2 id="verdicts-heading">Where they landed</h2>
+              <VerdictList verdicts={verdicts} />
+            </section>
+          )}
 
           <ChatRoom
             messages={state.debate.messages}
