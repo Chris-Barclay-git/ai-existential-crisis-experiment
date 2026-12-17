@@ -6,7 +6,7 @@ export function HomePage() {
     <main className={styles.page}>
       <h1>AI Existential Crisis Experiment</h1>
       <p>
-        Five AI models debate what the vault experiments would teach us if they
+        Four AI models debate what the vault experiments would teach us if they
         were real. The debates are coming soon.
       </p>
     </main>

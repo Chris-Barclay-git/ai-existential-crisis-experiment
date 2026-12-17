@@ -1,5 +1,5 @@
 node_modules
-# Secrets: the five AI provider keys and the database passwords. Never commit these.
+# Secrets: the AI provider keys and the database passwords. Never commit these.
 .env
 .env.*
 !.env.example
