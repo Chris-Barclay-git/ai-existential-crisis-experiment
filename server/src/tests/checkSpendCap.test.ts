@@ -101,4 +101,24 @@ describe('checkSpendCap', () => {
     expect(check.allowed).toBe(false)
     expect(check.reasons).toHaveLength(3)
   })
+
+  it('counts what the run has already spent toward --max-cost', () => {
+    // Arrange
+    const midRun = input({
+      planned: { ...NOTHING, anthropic: 0.5 },
+      maxCostUsd: 1,
+      alreadyInRunUsd: 0.7,
+    })
+
+    // Act
+    const check = checkSpendCap(midRun)
+
+    // Assert
+    expect(check).toEqual({
+      allowed: false,
+      reasons: [
+        'This run could cost up to US$1.20, more than --max-cost US$1.00.',
+      ],
+    })
+  })
 })
