@@ -5,7 +5,7 @@ import { BOT_NAMES } from '../data/models'
 const NAMES = Object.values(BOT_NAMES)
 
 describe('DEBATE_HIGHLIGHTS', () => {
-  it('has three points for each published debate: Vaults 11, 81, 95, 27, 34 and 114, and Experiments 1, 2 and 3', () => {
+  it('has three points for each published debate: Vaults 11, 81, 95, 27, 34 and 114, and Experiments 1 to 4', () => {
     // Arrange
     const debates = Object.keys(DEBATE_HIGHLIGHTS)
 
@@ -15,7 +15,18 @@ describe('DEBATE_HIGHLIGHTS', () => {
     )
 
     // Assert
-    expect(debates).toEqual(['2', '3', '4', '5', '6', '7', '8', '9', '10'])
+    expect(debates).toEqual([
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+    ])
     expect(counts.every((count) => count === 3)).toBe(true)
   })
 
