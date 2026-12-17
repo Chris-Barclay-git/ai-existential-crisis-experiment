@@ -38,7 +38,6 @@ export async function pingBot(
       systemPrompt: PING_SYSTEM_PROMPT,
       userPrompt: PING_USER_PROMPT,
       maxTokens: MAX_TOKENS,
-      temperature: 1,
     })
   } catch (caught) {
     error = caught instanceof Error ? caught.message : String(caught)

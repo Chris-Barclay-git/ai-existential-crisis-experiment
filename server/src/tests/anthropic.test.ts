@@ -10,7 +10,6 @@ const REQUEST: TurnRequest = {
   userPrompt:
     'You are Claude. The others in this debate are GPT, Gemini and Grok.',
   maxTokens: 1500,
-  temperature: 0.7,
 }
 
 // A canned Claude response, shaped like the real API's, with only the parts we read.

@@ -17,7 +17,7 @@ await runScript(async () => {
   const reply = createReplyFunction(model)
   if (!reply) {
     throw new Error(
-      `No ${model.provider} adapter yet for ${bot} (tickets 9 to 11)`,
+      `No ${model.provider} adapter yet for ${bot} (tickets 10 and 11)`,
     )
   }
 

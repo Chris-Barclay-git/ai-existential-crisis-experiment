@@ -7,7 +7,8 @@ export interface TurnRequest {
   systemPrompt: string // the debate's rules, the same for every bot
   userPrompt: string // who the bot is, the brief, the transcript and its word budget
   maxTokens: number // a generous ceiling, the same for every bot
-  temperature: number // sent only to models that accept one
+  // No temperature: every model runs at its company's default (Chris's choice, 17 December
+  // 2026), because Claude Fable 5.2 rejects one and one rule for all bots is fairest.
 }
 
 // What comes back, in the same form for every provider.
