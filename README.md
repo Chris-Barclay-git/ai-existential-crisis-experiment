@@ -1,6 +1,6 @@
 # AI Existential Crisis Experiment
 
-Four AI models, Claude, GPT, Gemini and Grok, debate what some deeply unethical experiments would teach us if they were real. You replay each debate as a group chat.
+A debate arena for today's leading AI chatbots. Claude, GPT, Gemini and Grok each run on their company's top model, get the same setup, the same rules and the same word budget, then argue it out over three rounds, so you can compare how they reason, where they disagree and who changes their mind. The first topics are deeply unethical experiments from the Fallout vaults, debated as if they were real, alongside scenarios of my own. You replay each debate as a group chat.
 
 **Live site:** https://ai-existential-crisis-experiment.vercel.app
 
@@ -10,9 +10,9 @@ I built this on my own to practise full stack TypeScript with something messier 
 
 ## What it does
 
-- **Six vaults and three experiments.** The vaults are underground shelters that were secretly run as experiments on the people inside. The experiments are scenarios I wrote myself: an AI that secretly makes a family's group chat kinder, two AI agents stuck undoing each other's work, and a bank written entirely by AI.
+- **A debate environment for modern chatbots.** A new debate needs only a new setup: the runner, rules and word budgets stay the same, and every debate records the exact models, settings and prompts behind it, so debates can be compared fairly.
+- **Six vaults and three experiments so far.** The vaults are underground shelters that were secretly run as experiments on the people inside. The experiments are scenarios I wrote myself: an AI that secretly makes a family's group chat kinder, two AI agents stuck undoing each other's work, and a bank written entirely by AI.
 - **Each debate is three rounds**, an opening, a rebuttal and a closing, with at most 100 words a turn and 250 words a bot. Each bot ends with a one-line verdict.
-- **The home page slideshow** shows what the bots argued about in each debate.
 - **Each debate page** shows the setup the bots were given, where each bot landed, a summary of what they argued about, and the whole debate as a group chat you can play, pause and skip through. Each bot's word bar fills up as the chat plays.
 - **Behind the scenes**, each bot's card shows its exact model, the settings actually sent, its tokens, cost and response times, and every prompt it saw, word for word.
 
@@ -53,7 +53,6 @@ flowchart LR
 
 | Route                          | What it returns                                                   | Cached for |
 | ------------------------------ | ----------------------------------------------------------------- | ---------- |
-| `GET /api/results`             | The slideshow: each debate's summary and verdicts                 | 5 minutes  |
 | `GET /api/vaults`              | Every vault and experiment with a published debate                | 5 minutes  |
 | `GET /api/vaults/:slug/debate` | The debate a vault or experiment shows                            | 5 minutes  |
 | `GET /api/debates/:id`         | One whole debate, with each bot's model, settings, stats and cost | 1 day      |
@@ -89,8 +88,8 @@ Gemini costs half of each debate because of its thinking: at the same medium rea
 ## Quality
 
 - **Lighthouse,** on the live site on 17 December 2026: the home page scored 99 for performance and 100 for accessibility, best practices and SEO, and a debate page scored 100 for all four.
-- **546 tests,** 361 on the server and 185 on the client, with every function, route and component tested in the same commit as its code. `npm run check` runs the formatting check, type checks, lint, every test and a build of the Vercel output, then starts the built server and checks that it answers.
-- **Accessible:** everything works with the keyboard, the chat announces each new message to screen readers, the slideshow pauses when you tab into it, and motion stops when your system asks for reduced motion.
+- **506 tests,** 355 on the server and 151 on the client, with every function, route and component tested in the same commit as its code. `npm run check` runs the formatting check, type checks, lint, every test and a build of the Vercel output, then starts the built server and checks that it answers.
+- **Accessible:** everything works with the keyboard, the chat announces each new message to screen readers, and motion stops when your system asks for reduced motion.
 
 ## Prompt tuning
 

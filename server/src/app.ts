@@ -6,11 +6,9 @@ import { parseDebateId } from './lib/parseDebateId'
 import { parseVaultSlug } from './lib/parseVaultSlug'
 import type { DebatePrompts } from './types/debatePrompts'
 import type { DebateView } from './types/debateView'
-import type { ResultSlide } from './types/resultSlide'
 import type { VaultListItem } from './types/vaultListItem'
 
 type GetVaults = () => Promise<VaultListItem[]>
-type GetResults = () => Promise<ResultSlide[]>
 type GetDebate = (id: number) => Promise<DebateView | null>
 type GetPrompts = (id: number) => Promise<DebatePrompts | null>
 type GetVaultDebate = (slug: string) => Promise<DebateView | null>
@@ -23,7 +21,6 @@ const NO_DEBATE = 'There is no published debate with that id'
 // a database, as in KiwiWatch. Every route only reads: there are no write routes.
 export function createApp(
   getVaults: GetVaults,
-  getResults: GetResults,
   getDebate: GetDebate,
   getPrompts: GetPrompts,
   getVaultDebate: GetVaultDebate,
@@ -39,12 +36,6 @@ export function createApp(
   app.get(
     '/api/vaults',
     jsonRoute(getVaults, 'Could not get the vaults right now', LIST_CACHE),
-  )
-
-  // GET /api/results -> one slide per vault with each bot's verdict, for the slideshow
-  app.get(
-    '/api/results',
-    jsonRoute(getResults, 'Could not get the results right now', LIST_CACHE),
   )
 
   // GET /api/vaults/:slug/debate -> the debate that vault's page shows. Cached for 5

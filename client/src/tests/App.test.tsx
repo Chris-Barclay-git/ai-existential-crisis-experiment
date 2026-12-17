@@ -102,7 +102,7 @@ describe('App', () => {
 
     // Assert
     expect(
-      screen.getByRole('heading', { level: 1, name: 'About this experiment' }),
+      screen.getByRole('heading', { level: 1, name: 'About this project' }),
     ).toBeInTheDocument()
   })
 })

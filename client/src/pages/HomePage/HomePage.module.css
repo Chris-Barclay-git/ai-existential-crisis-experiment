@@ -20,6 +20,13 @@
   color: var(--muted);
 }
 
+.empty {
+  margin: 2rem 0 0;
+  padding: var(--space);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
 .vaults {
   margin-top: 2rem;
 }

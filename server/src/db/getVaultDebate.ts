@@ -4,7 +4,7 @@ import { getDebate } from './getDebate'
 import { getShownDebates } from './getShownDebates'
 
 // Loads the debate a vault's page shows, by the vault's slug, such as "vault-11". It is
-// picked by the same rule as the vault list and the slideshow, so the three always agree.
+// picked by the same rule as the vault list, so the two always agree.
 // Returns null for an unknown vault, or one with no debate to show.
 export async function getVaultDebate(
   db: Knex,

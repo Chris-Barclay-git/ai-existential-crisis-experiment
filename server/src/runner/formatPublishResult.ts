@@ -14,7 +14,7 @@ export function formatPublishResult(
     return `${name} is published. The live site shows it within about 5 minutes.`
   }
   if (action === 'feature') {
-    return `${name} is featured, so it comes first in the home page slideshow. The live site shows the change within about 5 minutes.`
+    return `${name} is featured, so its page shows it ahead of any newer debate. The live site shows the change within about 5 minutes.`
   }
   return `${name} is a draft again. Its page stays cached on the live site until you purge the CDN cache in the Vercel project's settings, or redeploy.`
 }

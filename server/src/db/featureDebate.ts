@@ -2,8 +2,9 @@ import type { Knex } from 'knex'
 import type { DebateSummary } from '../types/debateSummary'
 import { getDebateSummary } from './getDebateSummary'
 
-// Makes a published debate the one shown first in the home page slideshow, and unfeatures
-// every other debate, in one transaction so there is never more than one. A draft can't be
+// Makes a published debate the one its vault shows on the site, ahead of any newer debate
+// of the same vault, and unfeatures every other debate, in one transaction so there is
+// never more than one. A draft can't be
 // featured, because the site would never show it. Returns the debate as it now stands.
 export async function featureDebate(
   db: Knex,

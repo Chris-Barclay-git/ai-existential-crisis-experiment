@@ -29,23 +29,6 @@ const VAULT_11 = {
   debateId: 1,
 }
 
-const RESULTS = [
-  {
-    debateId: 1,
-    featured: true,
-    vault: {
-      kind: 'vault',
-      number: 11,
-      slug: 'vault-11',
-      title: 'The yearly choice',
-    },
-    verdicts: [{ bot: 'gemini', verdict: 'It teaches nothing.' }],
-    highlights: [
-      { title: 'Is this Milgram again?', text: 'Gemini and Claude disagreed.' },
-    ],
-  },
-]
-
 // Draws the home page.
 function showPage() {
   render(
@@ -73,7 +56,22 @@ describe('HomePage', () => {
     )
   })
 
-  it('shows that the results and the vaults are loading while it asks for them', () => {
+  it('says what the site is: a debate arena for AI chatbots', () => {
+    // Arrange
+    serverAnswers({})
+
+    // Act
+    showPage()
+
+    // Assert
+    expect(
+      screen.getByText(/A debate arena for today's leading AI chatbots\./),
+    ).toHaveTextContent(
+      'Claude, GPT, Gemini and Grok get the same setup, the same rules and the same word budget',
+    )
+  })
+
+  it('shows the debates are loading while it asks for them, and asks for nothing else', () => {
     // Arrange
     const fetchFunction = serverAnswers({})
 
@@ -81,28 +79,8 @@ describe('HomePage', () => {
     showPage()
 
     // Assert
-    expect(
-      screen.getAllByRole('status').map((status) => status.textContent),
-    ).toEqual(['Loading the results…', 'Loading the vaults…'])
-    expect(fetchFunction).toHaveBeenCalledWith('/api/results')
-    expect(fetchFunction).toHaveBeenCalledWith('/api/vaults')
-  })
-
-  it('shows the results slideshow with what they argued about on each vault', async () => {
-    // Arrange
-    serverAnswers({ '/api/results': { status: 200, body: RESULTS } })
-
-    // Act
-    showPage()
-
-    // Assert
-    expect(
-      await screen.findByRole('heading', {
-        level: 2,
-        name: 'The yearly choice',
-      }),
-    ).toBeInTheDocument()
-    expect(screen.getByText('Gemini and Claude disagreed.')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the debates…')
+    expect(fetchFunction.mock.calls).toEqual([['/api/vaults']])
   })
 
   it('lists the vaults, each linking to its debate', async () => {
@@ -170,12 +148,9 @@ describe('HomePage', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('says the debates are on their way, with no vault list, when nothing is published', async () => {
+  it('says the debates are on their way, with no lists, when nothing is published', async () => {
     // Arrange
-    serverAnswers({
-      '/api/results': { status: 200, body: [] },
-      '/api/vaults': { status: 200, body: [] },
-    })
+    serverAnswers({ '/api/vaults': { status: 200, body: [] } })
 
     // Act
     showPage()
@@ -192,12 +167,9 @@ describe('HomePage', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('says plainly when the results or the vaults cannot be loaded', async () => {
+  it('says plainly when the debates cannot be loaded', async () => {
     // Arrange
-    serverAnswers({
-      '/api/results': { status: 502, body: {} },
-      '/api/vaults': { status: 502, body: {} },
-    })
+    serverAnswers({ '/api/vaults': { status: 502, body: {} } })
 
     // Act
     showPage()
@@ -205,13 +177,13 @@ describe('HomePage', () => {
     // Assert
     expect(
       await screen.findByText(
-        'Could not load the results right now. Please try again soon.',
-      ),
-    ).toBeInTheDocument()
-    expect(
-      await screen.findByText(
         'Could not load the vaults right now. Please try again soon.',
       ),
     ).toBeInTheDocument()
+    expect(
+      screen.queryByText(
+        'The first debates are on their way. Check back soon.',
+      ),
+    ).not.toBeInTheDocument()
   })
 })

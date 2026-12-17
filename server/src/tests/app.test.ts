@@ -3,7 +3,6 @@ import request from 'supertest'
 import { createApp } from '../app'
 import type { DebatePrompts } from '../types/debatePrompts'
 import type { DebateView } from '../types/debateView'
-import type { ResultSlide } from '../types/resultSlide'
 import type { VaultListItem } from '../types/vaultListItem'
 
 const VAULTS: VaultListItem[] = [
@@ -14,24 +13,6 @@ const VAULTS: VaultListItem[] = [
     title: 'The yearly choice',
     teaser: 'One a year, or all of them.',
     debateId: 3,
-  },
-]
-
-const RESULTS: ResultSlide[] = [
-  {
-    debateId: 3,
-    featured: true,
-    vault: {
-      kind: 'vault',
-      number: 11,
-      slug: 'vault-11',
-      title: 'The yearly choice',
-    },
-    verdicts: [
-      { bot: 'claude', verdict: 'It cannot be justified.' },
-      { bot: 'gpt', verdict: null },
-    ],
-    highlights: [{ title: 'Is it fair?', text: 'Claude and GPT disagreed.' }],
   },
 ]
 
@@ -46,7 +27,6 @@ const DEBATE_CACHE = 'public, s-maxage=86400, stale-while-revalidate=604800'
 // What each getter gives back, or an Error to make it fail.
 interface Answers {
   vaults: VaultListItem[] | Error
-  results: ResultSlide[] | Error
   debate: DebateView | null | Error
   prompts: DebatePrompts | null | Error
   vaultDebate: DebateView | null | Error
@@ -56,7 +36,6 @@ interface Answers {
 function appWith(answers: Partial<Answers> = {}) {
   const all: Answers = {
     vaults: VAULTS,
-    results: RESULTS,
     debate: DEBATE,
     prompts: PROMPTS,
     vaultDebate: DEBATE,
@@ -76,7 +55,6 @@ function appWith(answers: Partial<Answers> = {}) {
     }
   const app = createApp(
     answer(all.vaults),
-    answer(all.results),
     answer(all.debate),
     answer(all.prompts),
     answer(all.vaultDebate),
@@ -115,59 +93,34 @@ describe('createApp', () => {
     expect(response.headers['cache-control']).toBe(LIST_CACHE)
   })
 
-  it('answers GET /api/results with the slides, cached for 5 minutes', async () => {
+  it('answers with an empty list when nothing is published', async () => {
     // Arrange
-    const { app } = appWith()
+    const { app } = appWith({ vaults: [] })
 
     // Act
-    const response = await request(app).get('/api/results')
+    const response = await request(app).get('/api/vaults')
 
     // Assert
     expect(response.status).toBe(200)
-    expect(response.body).toEqual(RESULTS)
-    expect(response.headers['cache-control']).toBe(LIST_CACHE)
-  })
-
-  it('answers with empty lists when nothing is published', async () => {
-    // Arrange
-    const { app } = appWith({ vaults: [], results: [] })
-
-    // Act
-    const responses = await Promise.all([
-      request(app).get('/api/vaults'),
-      request(app).get('/api/results'),
-    ])
-
-    // Assert
-    expect(responses.map((r) => r.status)).toEqual([200, 200])
-    expect(responses.map((r) => r.body)).toEqual([[], []])
+    expect(response.body).toEqual([])
   })
 
   it('answers a database failure with a short 502 that is never cached', async () => {
     // Arrange
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
     const failure = new Error('connection refused at 10.0.0.1')
-    const { app } = appWith({ vaults: failure, results: failure })
+    const { app } = appWith({ vaults: failure })
 
     // Act
-    const responses = await Promise.all([
-      request(app).get('/api/vaults'),
-      request(app).get('/api/results'),
-    ])
+    const response = await request(app).get('/api/vaults')
 
     // Assert
-    expect(responses.map((r) => r.status)).toEqual([502, 502])
-    expect(responses.map((r) => r.body)).toEqual([
-      { error: 'Could not get the vaults right now' },
-      { error: 'Could not get the results right now' },
-    ])
-    expect(responses.map((r) => r.headers['cache-control'])).toEqual([
-      'no-store',
-      'no-store',
-    ])
-    expect(JSON.stringify(responses.map((r) => r.body))).not.toContain(
-      '10.0.0.1',
-    )
+    expect(response.status).toBe(502)
+    expect(response.body).toEqual({
+      error: 'Could not get the vaults right now',
+    })
+    expect(response.headers['cache-control']).toBe('no-store')
+    expect(JSON.stringify(response.body)).not.toContain('10.0.0.1')
     expect(logged).toHaveBeenCalledWith(
       'Could not get the vaults right now',
       failure,
