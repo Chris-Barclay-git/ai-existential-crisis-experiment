@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { REASONING_EFFORT } from '../../data/debateSettings'
 import type { ReplyFunction, TurnReply } from '../../types/turn'
 import { ProviderError } from '../ProviderError'
 import { readRetryAfterMs } from '../readRetryAfterMs'
@@ -58,7 +59,8 @@ function toProviderError(error: unknown): ProviderError {
 }
 
 // Makes the Claude bot's adapter. Claude Fable 5.2 always thinks, so its depth is set with
-// effort 'low' (the same low level every bot gets) and no thinking setting is sent. It
+// effort (the same level every bot gets, from debateSettings.ts) and no thinking setting
+// is sent. It
 // rejects a temperature, so none is sent. There is deliberately no fallback to another
 // Claude model: that would break the matched set, so a refusal is saved as "no reply".
 // `client` defaults to the real SDK. Tests pass in a fake.
@@ -70,7 +72,7 @@ export function createAnthropicReply(
     const params = {
       model: modelId,
       max_tokens: request.maxTokens,
-      output_config: { effort: 'low' as const },
+      output_config: { effort: REASONING_EFFORT },
       system: request.systemPrompt,
       messages: [{ role: 'user' as const, content: request.userPrompt }],
     }

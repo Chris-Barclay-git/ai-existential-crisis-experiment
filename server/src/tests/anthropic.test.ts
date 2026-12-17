@@ -179,7 +179,7 @@ describe('createAnthropicReply', () => {
     expect(result).toMatchObject({ outputTokens: 450, reasoningTokens: null })
   })
 
-  it('sends effort low, the prompts as one system and one user message, and nothing else', async () => {
+  it('sends effort medium, the prompts as one system and one user message, and nothing else', async () => {
     // Arrange
     const { client, sent } = fakeClient(claudeResponse({}))
     const reply = createAnthropicReply('claude-fable-5-2', client)
@@ -192,7 +192,7 @@ describe('createAnthropicReply', () => {
       {
         model: 'claude-fable-5-2',
         max_tokens: 1500,
-        output_config: { effort: 'low' },
+        output_config: { effort: 'medium' },
         system: 'The debate rules.',
         messages: [
           {
@@ -231,7 +231,7 @@ describe('createAnthropicReply', () => {
     expect(result.settingsSent).toEqual({
       model: 'claude-fable-5-2',
       max_tokens: 1500,
-      output_config: { effort: 'low' },
+      output_config: { effort: 'medium' },
     })
   })
 
