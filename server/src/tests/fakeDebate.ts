@@ -8,11 +8,13 @@ import { seedVaults } from '../db/seeds/seedVaults'
 import type { LoadedDebate } from '../types/loadedDebate'
 import type { ReplyFunction, TurnReply, TurnRequest } from '../types/turn'
 
-// Sets up a fresh database with the vaults and one new dev debate on the given vault, and
-// returns the debate as loaded. Shared by the turn and orchestrator tests.
+// Sets up the database with the vaults and one new dev debate on the given vault, and
+// returns the debate as loaded. Safe to call again on the same database for a second
+// debate. Shared by the turn, orchestrator and clean memory tests.
 export async function startFakeDebate(
   db: Knex,
   vaultNumber = 11,
+  systemPrompt = 'The rules.',
 ): Promise<LoadedDebate> {
   await migrate(db)
   await seedVaults(db)
@@ -21,7 +23,7 @@ export async function startFakeDebate(
     vaultId: vault.id,
     setName: 'dev',
     bots: MODEL_SETS.dev.bots,
-    systemPrompt: 'The rules.',
+    systemPrompt,
     promptVersion: '1',
   })
   return (await loadDebate(db, id))!
