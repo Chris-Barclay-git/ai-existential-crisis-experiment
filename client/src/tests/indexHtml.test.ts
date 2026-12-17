@@ -68,4 +68,20 @@ describe('index.html', () => {
     expect(icon).toBe('/favicon.svg')
     expect(files).toEqual([true, true])
   })
+
+  it('has a robots.txt that lets every page be crawled', () => {
+    // Arrange
+    const files = import.meta.glob('../../public/robots.txt', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    })
+
+    // Act
+    const robots = files['../../public/robots.txt']
+
+    // Assert
+    expect(robots).toContain('User-agent: *')
+    expect(robots).toContain('Allow: /')
+  })
 })
