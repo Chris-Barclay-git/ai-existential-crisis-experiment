@@ -1,17 +1,22 @@
 // npm run debate -- --vault <number> [--models dev] [--dry-run] [--max-cost <US$>]
 // npm run debate -- --resume <debate id> [--max-cost <US$>]
+// npm run debate -- --publish|--unpublish|--feature <debate id>
 // Runs a new debate on a vault and saves it as a draft, printing each turn as it happens;
 // or, with --resume, finishes a debate that stopped. A real run calls the AI companies and
 // costs money. With --dry-run it prints the prompts, the worst-case cost and the spending
-// cap check instead, reading the database but calling no AI, so it is free.
+// cap check instead, reading the database but calling no AI, so it is free. The publishing
+// commands change only a debate's status, date or featured flag, and call no AI either.
 import type { Knex } from 'knex'
 import { BOT_KEYS, MODEL_SETS } from '../data/models'
 import { SPEND_CAP_USD } from '../data/spendSettings'
 import { createConnection } from '../db/connection'
 import { createDebate } from '../db/createDebate'
+import { featureDebate } from '../db/featureDebate'
 import { getSpendByProvider } from '../db/getSpendByProvider'
 import { getVaultByNumber } from '../db/getVaultByNumber'
 import { loadDebate } from '../db/loadDebate'
+import { publishDebate } from '../db/publishDebate'
+import { unpublishDebate } from '../db/unpublishDebate'
 import { readRunnerDatabaseUrl } from '../lib/readRunnerDatabaseUrl'
 import { runScript } from '../lib/runScript'
 import { createReplyFunction } from '../runner/adapters/createReplyFunction'
@@ -19,11 +24,12 @@ import { buildTurnPrompt } from '../runner/buildTurnPrompt'
 import { checkSpendCap } from '../runner/checkSpendCap'
 import { estimateWorstCase } from '../runner/estimateWorstCase'
 import { formatDryRun } from '../runner/formatDryRun'
+import { formatPublishResult } from '../runner/formatPublishResult'
 import { formatTurn } from '../runner/formatTurn'
 import { orchestrate } from '../runner/orchestrate'
 import { parseDebateArgs } from '../runner/parseDebateArgs'
 import { PROMPT_VERSION, SYSTEM_PROMPT } from '../runner/prompts/system'
-import type { DebateArgs } from '../types/debateArgs'
+import type { DebateArgs, DebateCommand } from '../types/debateArgs'
 import type { BotKey, Provider } from '../types/models'
 import type { ReplyFunction } from '../types/turn'
 
@@ -135,10 +141,27 @@ async function start(db: Knex, args: DebateArgs) {
   await play(db, debateId, args.maxCostUsd)
 }
 
+// What each publishing command calls.
+const COMMAND_FUNCTIONS = {
+  publish: (db: Knex, id: number) => publishDebate(db, id),
+  unpublish: unpublishDebate,
+  feature: featureDebate,
+}
+
+// Runs a publishing command and says what it did. A refusal is thrown with its reason.
+async function runCommand(db: Knex, command: DebateCommand) {
+  const debate = await COMMAND_FUNCTIONS[command.action](db, command.debateId)
+  console.log(formatPublishResult(command.action, debate))
+}
+
 await runScript(async () => {
   const args = parseDebateArgs(process.argv.slice(2))
   const db = createConnection(readRunnerDatabaseUrl())
   try {
+    if (args.command) {
+      await runCommand(db, args.command)
+      return
+    }
     if (args.resume === null) {
       await start(db, args)
       return

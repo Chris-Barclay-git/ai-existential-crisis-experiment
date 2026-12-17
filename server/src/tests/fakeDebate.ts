@@ -64,3 +64,32 @@ export function scriptedModel(steps: (TurnReply | Error)[]) {
 export function words(count: number, word = 'word'): string {
   return Array.from({ length: count }, () => word).join(' ')
 }
+
+// Sets up the database and adds a debate on Vault 11 already in the given state, for the
+// publishing tests. Returns its id.
+export async function addDebateIn(
+  db: Knex,
+  setName: 'flagship' | 'dev',
+  status: 'running' | 'draft' | 'published',
+  featured = false,
+): Promise<number> {
+  await migrate(db)
+  await seedVaults(db)
+  const vault = (await getVaultByNumber(db, 11))!
+  const id = await createDebate(db, {
+    vaultId: vault.id,
+    setName,
+    bots: MODEL_SETS[setName].bots,
+    systemPrompt: 'The rules.',
+    promptVersion: '2',
+  })
+  await db('debates')
+    .where({ id })
+    .update({
+      status,
+      featured,
+      published_at:
+        status === 'published' ? new Date('2026-12-18T09:00:00Z') : null,
+    })
+  return id
+}

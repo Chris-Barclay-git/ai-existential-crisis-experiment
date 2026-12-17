@@ -11,6 +11,7 @@ describe('parseDebateArgs', () => {
 
     // Assert
     expect(parsed).toEqual({
+      command: null,
       vault: 11,
       resume: null,
       setName: 'flagship',
@@ -36,6 +37,7 @@ describe('parseDebateArgs', () => {
 
     // Assert
     expect(parsed).toEqual({
+      command: null,
       vault: 95,
       resume: null,
       setName: 'dev',
@@ -114,6 +116,7 @@ describe('parseDebateArgs', () => {
 
     // Assert
     expect(parsed).toEqual({
+      command: null,
       vault: null,
       resume: 7,
       setName: 'flagship',
@@ -150,5 +153,55 @@ describe('parseDebateArgs', () => {
 
     // Assert
     expect(act).toThrow('--resume needs a number, not "last"')
+  })
+
+  it('reads each publishing command with its debate id', () => {
+    // Arrange
+    const args = [
+      ['--publish', '3'],
+      ['--unpublish', '4'],
+      ['--feature', '5'],
+    ]
+
+    // Act
+    const parsed = args.map((one) => parseDebateArgs(one).command)
+
+    // Assert
+    expect(parsed).toEqual([
+      { action: 'publish', debateId: 3 },
+      { action: 'unpublish', debateId: 4 },
+      { action: 'feature', debateId: 5 },
+    ])
+  })
+
+  it('refuses a publishing command mixed with anything else', () => {
+    // Arrange
+    const args = [
+      ['--publish', '3', '--vault', '11'],
+      ['--vault', '11', '--publish', '3'],
+      ['--publish', '3', '--feature', '3'],
+      ['--dry-run', '--unpublish', '3'],
+    ]
+
+    // Act
+    const acts = args.map((one) => () => parseDebateArgs(one))
+
+    // Assert
+    expect(acts[0]).toThrow('--publish takes a debate id and nothing else.')
+    expect(acts[1]).toThrow('--publish takes a debate id and nothing else.')
+    expect(acts[2]).toThrow('--publish takes a debate id and nothing else.')
+    expect(acts[3]).toThrow('--unpublish takes a debate id and nothing else.')
+  })
+
+  it('refuses a publishing command without a debate id that is a number', () => {
+    // Arrange
+    const args = [['--publish'], ['--feature', 'latest']]
+
+    // Act
+    const acts = args.map((one) => () => parseDebateArgs(one))
+
+    // Assert
+    expect(acts[0]).toThrow('--publish needs a number, not "".')
+    expect(acts[1]).toThrow('--feature needs a number, not "latest".')
   })
 })
