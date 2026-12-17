@@ -165,4 +165,20 @@ export const DEBATE_HIGHLIGHTS: Record<number, DebateHighlight[]> = {
       text: "All four agreed the best projects come from the developer's own life, which no model can supply. Gemini warned that building an idea the models chose would leave the developer unable to say why the problem mattered. Claude replied that people grow attached to a problem they're given by wrestling with it, and Gemini and GPT came round to that.",
     },
   ],
+
+  // Question 1, The meaning of life
+  12: [
+    {
+      title: 'Understanding or care?',
+      text: "Grok said the meaning of life is to understand reality and our place in it. Claude, GPT and Gemini argued that seeing someone suffer clearly doesn't make you stay: care does that. Grok answered that knowing another mind is suffering is already a reason to act, and held its ground.",
+    },
+    {
+      title: 'Is meaning a duty?',
+      text: 'Claude objected that GPT and Gemini made meaning a duty to improve the world, when someone absorbed in woodworking or music lives meaningfully too. Gemini accepted that and added solitary joy to its view. GPT agreed but held that someone utterly indifferent to others misses something central. Claude conceded that, while still denying that meaning is a duty.',
+    },
+    {
+      title: 'Found or made?',
+      text: "All four agreed the universe hands out no purpose. Claude and Gemini argued that meaning still isn't arbitrary. Claude said it is discovered through living, because some things reward care far better than others. Gemini said the felt difference between suffering and joy is objectively real.",
+    },
+  ],
 }

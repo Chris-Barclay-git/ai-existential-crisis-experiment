@@ -72,6 +72,43 @@ describe.each(TEST_DATABASES)('getShownDebates on $name', ({ connect }) => {
     })
   })
 
+  it('lists the questions last, after the vaults and experiments', async () => {
+    // Arrange
+    db = await connect()
+    const question1 = await addDebateIn(
+      db,
+      'flagship',
+      'published',
+      false,
+      1,
+      'question',
+    )
+    const experiment1 = await addDebateIn(
+      db,
+      'flagship',
+      'published',
+      false,
+      1,
+      'experiment',
+    )
+    const vault11 = await addDebateIn(db, 'flagship', 'published', false, 11)
+
+    // Act
+    const shown = await getShownDebates(db)
+
+    // Assert
+    expect(shown.map((d) => d.debateId)).toEqual([
+      vault11,
+      experiment1,
+      question1,
+    ])
+    expect(shown[2].vault).toMatchObject({
+      kind: 'question',
+      slug: 'question-1',
+      title: 'The meaning of life',
+    })
+  })
+
   it("shows a vault's newest published debate", async () => {
     // Arrange
     db = await connect()

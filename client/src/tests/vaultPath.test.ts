@@ -14,6 +14,17 @@ describe('vaultPath', () => {
     expect(experiment).toBe('/experiments/experiment-1')
   })
 
+  it('puts questions under /questions', () => {
+    // Arrange
+    const kind = 'question'
+
+    // Act
+    const path = vaultPath(kind, 'question-1')
+
+    // Assert
+    expect(path).toBe('/questions/question-1')
+  })
+
   it('treats an answer with no kind as a vault', () => {
     // Arrange
     const kind = undefined

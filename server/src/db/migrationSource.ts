@@ -6,6 +6,7 @@ import * as createMessages from './migrations/004_create_messages'
 import * as createSpendLog from './migrations/005_create_spend_log'
 import * as addPublishedAt from './migrations/006_add_published_at'
 import * as addVaultKind from './migrations/007_add_vault_kind'
+import * as addQuestionKind from './migrations/008_add_question_kind'
 
 // Every migration, in order. Each new migration file must be added here.
 const MIGRATIONS: Record<string, Knex.Migration> = {
@@ -16,6 +17,7 @@ const MIGRATIONS: Record<string, Knex.Migration> = {
   '005_create_spend_log': createSpendLog,
   '006_add_published_at': addPublishedAt,
   '007_add_vault_kind': addVaultKind,
+  '008_add_question_kind': addQuestionKind,
 }
 
 // Tells Knex which migrations exist by importing each file, instead of letting it search a

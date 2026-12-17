@@ -63,11 +63,24 @@ describe('parseDebateArgs', () => {
     })
   })
 
-  it('refuses a vault and an experiment together, or either twice', () => {
+  it('reads an open question by its number', () => {
+    // Arrange
+    const args = ['--question', '1']
+
+    // Act
+    const parsed = parseDebateArgs(args)
+
+    // Assert
+    expect(parsed).toMatchObject({ vault: 1, vaultKind: 'question' })
+  })
+
+  it('refuses two subjects together, or one twice', () => {
     // Arrange
     const mixes = [
       ['--vault', '11', '--experiment', '1'],
       ['--experiment', '1', '--experiment', '2'],
+      ['--question', '1', '--vault', '11'],
+      ['--question', '1', '--question', '2'],
     ]
 
     // Act
@@ -75,7 +88,9 @@ describe('parseDebateArgs', () => {
 
     // Assert
     for (const act of acts) {
-      expect(act).toThrow('Give one --vault or one --experiment')
+      expect(act).toThrow(
+        'Give one --vault, --experiment or --question, not two of them or one twice.',
+      )
     }
   })
 
@@ -87,7 +102,7 @@ describe('parseDebateArgs', () => {
     const act = () => parseDebateArgs(args)
 
     // Assert
-    expect(act).toThrow('Say which vault or experiment to debate')
+    expect(act).toThrow('Say which vault, experiment or question to debate')
   })
 
   it('refuses a vault that is not a number', () => {

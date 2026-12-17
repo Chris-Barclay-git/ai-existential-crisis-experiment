@@ -23,4 +23,15 @@ describe('vaultLabel', () => {
     // Assert
     expect(label).toBe('Experiment 1')
   })
+
+  it('names an open question by its number', () => {
+    // Arrange
+    const kind = 'question'
+
+    // Act
+    const label = vaultLabel(kind, 1)
+
+    // Assert
+    expect(label).toBe('Question 1')
+  })
 })

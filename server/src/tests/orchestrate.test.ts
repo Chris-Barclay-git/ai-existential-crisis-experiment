@@ -146,6 +146,30 @@ describe.each(TEST_DATABASES)('orchestrate on $name', ({ connect }) => {
     expect(lastPrompt).toContain('[Round 1] GPT (you): GPT argues.')
   })
 
+  it('debates a question with the question prompts on every turn', async () => {
+    // Arrange
+    db = await connect()
+    const debate = await startFakeDebate(db, 1, 'The rules.', 'question')
+    const { replies } = fakeBots()
+
+    // Act
+    await run(db, debate.id, replies)
+
+    // Assert
+    const messages = await savedMessages(db, debate.id)
+    expect(messages).toHaveLength(12)
+    for (const message of messages) {
+      expect(message.prompt_text).toContain(
+        '\nThe question: What is the meaning of life?\n',
+      )
+      expect(message.prompt_text).not.toContain('The experiment')
+    }
+    expect(messages[0].prompt_text).toContain(
+      'Give your own answer to the question.',
+    )
+    expect(messages[11].prompt_text).toContain('State your final answer,')
+  })
+
   it('numbers the openings by speaking order, not by which reply comes back first', async () => {
     // Arrange
     db = await connect()

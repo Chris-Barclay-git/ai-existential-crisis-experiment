@@ -3,14 +3,17 @@ import { useVaults } from '../../hooks/useVaults'
 import styles from './HomePage.module.css'
 
 // The home page: what the site is, a debate arena for today's leading AI chatbots, then the
-// vault debates and the experimental ones, each linking to its replay. A list with nothing
+// vault debates, the experimental ones and the open questions, each linking to its replay. A list with nothing
 // published is left out, and if nothing at all is published the page says the debates are
 // on their way.
 export function HomePage() {
   const vaults = useVaults()
   const all = vaults.status === 'ready' ? vaults.vaults : []
-  const vaultItems = all.filter((item) => item.kind !== 'experiment')
+  const vaultItems = all.filter(
+    (item) => item.kind !== 'experiment' && item.kind !== 'question',
+  )
   const experimentItems = all.filter((item) => item.kind === 'experiment')
+  const questionItems = all.filter((item) => item.kind === 'question')
 
   return (
     <main className={styles.page}>
@@ -20,8 +23,9 @@ export function HomePage() {
         A debate arena for today&apos;s leading AI chatbots. Claude, GPT, Gemini
         and Grok get the same setup, the same rules and the same word budget,
         then argue it out over three rounds. The first debates are about the
-        vault experiments; the experimental ones are scenarios of our own. Pick
-        one to replay it as a group chat.
+        vault experiments; the experimental ones are scenarios of our own, and
+        the open questions are big questions with no setup at all. Pick one to
+        replay it as a group chat.
       </p>
 
       {vaults.status === 'loading' && (
@@ -53,6 +57,16 @@ export function HomePage() {
             Scenarios of our own, outside the vaults, debated the same way.
           </p>
           <VaultList vaults={experimentItems} />
+        </section>
+      )}
+      {questionItems.length > 0 && (
+        <section className={styles.vaults} aria-labelledby="questions-heading">
+          <h2 id="questions-heading">Open questions</h2>
+          <p className={styles.sectionIntro}>
+            No setup, just a question, with rules that ask each bot for its own
+            answer.
+          </p>
+          <VaultList vaults={questionItems} />
         </section>
       )}
     </main>

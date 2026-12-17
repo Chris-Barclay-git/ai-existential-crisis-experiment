@@ -11,6 +11,7 @@ function input(overrides: Partial<TurnPromptInput> = {}): TurnPromptInput {
   return {
     bot: 'grok',
     bots: BOT_KEYS,
+    kind: 'vault',
     brief: BRIEF,
     round: 1,
     transcript: [],
@@ -219,5 +220,32 @@ describe('buildTurnPrompt', () => {
 
     // Assert
     expect(mentionsVault).toBe(false)
+  })
+
+  it('shows a question under "The question:" with the question rounds, and an experiment as before', () => {
+    // Arrange
+    const question = input({
+      kind: 'question',
+      brief: 'What is the meaning of life?',
+    })
+    const closing = input({ kind: 'question', round: 3 })
+
+    // Act
+    const prompt = buildTurnPrompt(question)
+    const closingPrompt = buildTurnPrompt(closing)
+    const experiment = buildTurnPrompt(input({ kind: 'experiment' }))
+
+    // Assert
+    expect(prompt).toContain('\nThe question: What is the meaning of life?\n')
+    expect(prompt).not.toContain('The experiment')
+    expect(prompt).toContain(
+      'Round 1, opening, in at most 100 words: Give your own answer to the question.',
+    )
+    expect(closingPrompt).toContain('State your final answer,')
+    expect(closingPrompt).toContain(
+      'Your Verdict must match the answer you just argued.',
+    )
+    expect(experiment).toContain(`\nThe experiment: ${BRIEF}\n`)
+    expect(experiment).toContain('Give your own view of the experiment.')
   })
 })

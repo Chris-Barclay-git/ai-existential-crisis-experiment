@@ -5,7 +5,7 @@ import { BOT_NAMES } from '../data/models'
 const NAMES = Object.values(BOT_NAMES)
 
 describe('DEBATE_HIGHLIGHTS', () => {
-  it('has three points for each published debate: Vaults 11, 81, 95, 27, 34 and 114, and Experiments 1 to 4', () => {
+  it('has three points for each published debate: Vaults 11, 81, 95, 27, 34 and 114, Experiments 1 to 4, and Question 1', () => {
     // Arrange
     const debates = Object.keys(DEBATE_HIGHLIGHTS)
 
@@ -26,6 +26,7 @@ describe('DEBATE_HIGHLIGHTS', () => {
       '9',
       '10',
       '11',
+      '12',
     ])
     expect(counts.every((count) => count === 3)).toBe(true)
   })
@@ -45,12 +46,14 @@ describe('DEBATE_HIGHLIGHTS', () => {
     expect(problems).toEqual([])
   })
 
-  it('names no model but the four bots, and never the vault or experiment number', () => {
+  it('names no model but the four bots, and never a vault, experiment or question number', () => {
     // Arrange
     const text = JSON.stringify(DEBATE_HIGHLIGHTS)
 
     // Act
-    const mentions = text.match(/DeepSeek|Vault \d+|Experiment \d+/g)
+    const mentions = text.match(
+      /DeepSeek|Vault \d+|Experiment \d+|Question \d+/g,
+    )
 
     // Assert
     expect(mentions).toBeNull()

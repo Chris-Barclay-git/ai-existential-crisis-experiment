@@ -57,6 +57,7 @@ function openingWorstCase(debate: LoadedDebate, slot: Slot): number {
   const prompt = buildTurnPrompt({
     bot: slot.participant.bot,
     bots: debate.participants.map((p) => p.bot),
+    kind: debate.vaultKind,
     brief: debate.brief,
     round: 1,
     transcript: [],
