@@ -1,0 +1,70 @@
+import { describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { ResultSlide } from '../components/ResultSlide/ResultSlide'
+import type { ResultSlide as Slide } from '../types/resultSlide'
+
+// Vault 11's results, with one bot that gave no verdict.
+const SLIDE: Slide = {
+  debateId: 4,
+  featured: true,
+  vault: { number: 11, slug: 'vault-11', title: 'The yearly choice' },
+  verdicts: [
+    { bot: 'claude', verdict: 'The experiment is unjust.' },
+    { bot: 'grok', verdict: null },
+  ],
+}
+
+// Draws the slide as the second of three.
+function setup() {
+  render(
+    <MemoryRouter>
+      <ResultSlide slide={SLIDE} position={2} count={3} />
+    </MemoryRouter>,
+  )
+}
+
+describe('ResultSlide', () => {
+  it('is a slide that says where it is among the others', () => {
+    // Arrange
+    setup()
+
+    // Act
+    const slide = screen.getByRole('group')
+
+    // Assert
+    expect(slide).toHaveAttribute('aria-roledescription', 'slide')
+    expect(slide).toHaveAccessibleName('2 of 3')
+  })
+
+  it("shows the vault and each bot's verdict, or No verdict", () => {
+    // Arrange
+    setup()
+
+    // Act
+    const verdicts = screen
+      .getAllByRole('listitem')
+      .map((item) => item.textContent)
+
+    // Assert
+    expect(screen.getByText('Vault 11')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+      'The yearly choice',
+    )
+    expect(verdicts).toEqual([
+      'ClClaude: The experiment is unjust.',
+      'GrGrok: No verdict',
+    ])
+  })
+
+  it("links to the vault's debate", () => {
+    // Arrange
+    setup()
+
+    // Act
+    const link = screen.getByRole('link', { name: 'Read the Vault 11 debate' })
+
+    // Assert
+    expect(link).toHaveAttribute('href', '/vaults/vault-11')
+  })
+})

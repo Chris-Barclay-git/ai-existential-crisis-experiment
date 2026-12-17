@@ -1,0 +1,60 @@
+.slideshow {
+  display: grid;
+  gap: var(--space);
+  padding: var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.controls button {
+  min-height: 2.75rem; /* a comfortable tap target on a phone */
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: var(--surface-strong);
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.controls .step {
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.count {
+  min-width: 2.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  padding: var(--space);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+}

@@ -3,3 +3,20 @@
   margin: 0 auto;
   padding: 2rem 1rem;
 }
+
+.page h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 6vw, 2.4rem);
+  line-height: 1.15;
+}
+
+.intro {
+  margin: 0.75rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.error {
+  padding: var(--space);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}

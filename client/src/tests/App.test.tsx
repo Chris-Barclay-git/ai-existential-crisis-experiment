@@ -20,6 +20,10 @@ describe('App', () => {
   it('shows the home page at /', () => {
     // Arrange
     const address = '/'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    )
 
     // Act
     showAt(address)
