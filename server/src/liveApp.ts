@@ -1,7 +1,22 @@
 // The whole server with everything connected, but not yet listening for requests.
-// index.ts starts it on your own computer (npm run dev). Later tickets connect the
-// database here, and vercel.ts (ticket 28) hands the same app to Vercel.
+// index.ts starts it on your own computer (npm run dev), and vercel.ts (ticket 28) hands
+// the same app to Vercel.
 
 import { createApp } from './app'
+import { createConnection } from './db/connection'
+import { getResults } from './db/getResults'
+import { getVaults } from './db/getVaults'
+import { withDatabase } from './lib/withDatabase'
 
-export const app = createApp()
+// The site reads with DATABASE_URL: on Vercel, a Neon role that can only read. The server
+// starts without it, and the routes that need the database answer with a short error.
+const url = process.env.DATABASE_URL?.trim()
+const db = url ? createConnection(url) : null
+
+// Only on Chris's computer: show draft debates too, to read them before publishing.
+const showDrafts = process.env.SHOW_DRAFTS === 'true'
+
+export const app = createApp(
+  withDatabase(db, (database) => getVaults(database, showDrafts)),
+  withDatabase(db, (database) => getResults(database, showDrafts)),
+)
