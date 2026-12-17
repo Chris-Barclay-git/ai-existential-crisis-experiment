@@ -13,6 +13,7 @@
     "migrate:rollback": "npm run migrate:rollback --prefix server",
     "seed": "npm run seed --prefix server",
     "debate:ping": "npm run debate:ping --prefix server --",
+    "spend": "npm run spend --prefix server",
     "check": "npm run format:check && npm run check:server && npm run check:client && npm run build --prefix client",
     "check:server": "cd server && npm run typecheck && npm test -- --run",
     "check:client": "cd client && npm run typecheck && npm run lint && npm test -- --run",
