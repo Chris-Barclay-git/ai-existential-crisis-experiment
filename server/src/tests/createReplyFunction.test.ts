@@ -3,28 +3,31 @@ import { createReplyFunction } from '../runner/adapters/createReplyFunction'
 import type { BotModel } from '../types/models'
 
 describe('createReplyFunction', () => {
-  it('makes the GPT adapter without needing an API key', () => {
-    // Arrange
-    const model: BotModel = { provider: 'openai', modelId: 'gpt-6.3-astra' }
-
-    // Act
-    const adapter = createReplyFunction(model)
-
-    // Assert
-    expect(adapter).toBeTypeOf('function')
-  })
-
-  it('has no adapter yet for the providers still to come', () => {
+  it('makes the GPT and Gemini adapters without needing an API key', () => {
     // Arrange
     const models: BotModel[] = [
+      { provider: 'openai', modelId: 'gpt-6.3-astra' },
       { provider: 'google', modelId: 'gemini-4-carbon' },
-      { provider: 'xai', modelId: 'grok-4.7' },
     ]
 
     // Act
     const adapters = models.map(createReplyFunction)
 
     // Assert
-    expect(adapters).toEqual([null, null])
+    expect(adapters.map((adapter) => typeof adapter)).toEqual([
+      'function',
+      'function',
+    ])
+  })
+
+  it('has no adapter yet for xAI, which comes in ticket 11', () => {
+    // Arrange
+    const models: BotModel[] = [{ provider: 'xai', modelId: 'grok-4.7' }]
+
+    // Act
+    const adapters = models.map(createReplyFunction)
+
+    // Assert
+    expect(adapters).toEqual([null])
   })
 })
