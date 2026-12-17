@@ -1,0 +1,55 @@
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--space);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: var(--space);
+  color: var(--muted);
+}
+
+.header {
+  margin-bottom: var(--space);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.draft {
+  display: inline-block;
+  margin: 0.5rem 0 0;
+  padding: 0.1rem 0.6rem;
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.brief {
+  padding: var(--space);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.brief h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.brief p {
+  margin: 0;
+}
