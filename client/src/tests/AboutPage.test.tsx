@@ -50,6 +50,9 @@ describe('AboutPage', () => {
     expect(text).toContain(
       'The experimental debates are scenarios I wrote myself, outside the vaults.',
     )
+    expect(text).toContain(
+      'The slideshow on the home page shows my summary of what they argued about.',
+    )
   })
 
   it("links to the project's code on GitHub", () => {

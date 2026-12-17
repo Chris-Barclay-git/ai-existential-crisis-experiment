@@ -117,4 +117,36 @@ export const DEBATE_HIGHLIGHTS: Record<number, DebateHighlight[]> = {
       text: 'Gemini argued that being told would shatter trust, as everyone wondered what their relatives had really typed. GPT said they might turn on the relative who deceived them while their other relationships survived. Grok agreed that not every bond would break. Gemini held out.',
     },
   ],
+
+  // Experiment 2, The revert war
+  9: [
+    {
+      title: 'A passing fad?',
+      text: "Grok expected the users' love to fade once the novelty wore off, with reliability winning in the end. GPT pointed out that the flipping has been the most popular feature for six months. Gemini agreed with GPT, and Grok conceded.",
+    },
+    {
+      title: 'Keep the fight running?',
+      text: "GPT wanted to test whether the agents' own timing mattered before replacing them. Gemini and Grok said engineers could copy the timing without leaving two agents fighting on the live product. GPT changed its mind.",
+    },
+    {
+      title: 'Should the agents be told?',
+      text: "Claude worried that neither agent knew the other was undoing its work. Gemini said software agents aren't moral patients, so the failure was purely human negligence, and Grok agreed. Claude replied that nobody knows whether agents are moral patients. Its point stood either way: an agent that doesn't know it's being reversed can't flag the conflict. Gemini and Grok accepted that.",
+    },
+  ],
+
+  // Experiment 3, The vibe-coded bank
+  10: [
+    {
+      title: 'Trust it over the competition?',
+      text: 'GPT said it would trust this app more than rivals with worse records. Gemini called that untenable: in a new kind of crisis, the founder would approve whatever confident but wrong fix the agents produced. Claude and Grok sided with GPT, because the evidence favours the app today. Gemini alone held that trusting it is reckless.',
+    },
+    {
+      title: 'Can anyone fix it?',
+      text: "Claude, Grok and Gemini argued that nobody at the company could diagnose a new kind of failure. GPT pointed out that the setup says only that the founder can't read code, not that nobody can. Claude and Grok conceded.",
+    },
+    {
+      title: 'Bugs or crises?',
+      text: "Claude argued that the competitors' extra bugs meant more crises. GPT replied that one bug that corrupts account balances could outweigh a hundred cosmetic ones. Claude agreed, and GPT stepped back from ranking the app above its rivals without knowing how serious the bugs are.",
+    },
+  ],
 }
