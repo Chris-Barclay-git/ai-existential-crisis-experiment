@@ -6,6 +6,9 @@ import { TEST_DATABASES } from './testDatabases'
 
 const TABLES = ['vaults', 'debates', 'participants', 'messages', 'spend_log']
 
+// How many migrations there are: one per table, then one that adds published_at.
+const MIGRATION_COUNT = TABLES.length + 1
+
 // Checks which of our five tables exist right now.
 async function existingTables(db: Knex) {
   const found: string[] = []
@@ -15,6 +18,15 @@ async function existingTables(db: Knex) {
     }
   }
   return found
+}
+
+// Says where the database stands: which tables exist, and whether debates.published_at does.
+async function schemaState(db: Knex) {
+  const tables = await existingTables(db)
+  const publishedAt =
+    tables.includes('debates') &&
+    (await db.schema.hasColumn('debates', 'published_at'))
+  return `${tables.length}${publishedAt ? '+published_at' : ''}`
 }
 
 // Adds a vault and a draft debate about it, the smallest valid rows to build on.
@@ -79,22 +91,42 @@ describe.each(TEST_DATABASES)('migrations on $name', ({ connect }) => {
   it('each go up and down one at a time', async () => {
     // Arrange
     db = await connect()
-    const seenGoingUp: number[] = []
-    const seenGoingDown: number[] = []
+    const seenGoingUp: string[] = []
+    const seenGoingDown: string[] = []
 
     // Act
-    for (let step = 0; step < TABLES.length; step++) {
+    for (let step = 0; step < MIGRATION_COUNT; step++) {
       await db.migrate.up({ migrationSource })
-      seenGoingUp.push((await existingTables(db)).length)
+      seenGoingUp.push(await schemaState(db))
     }
-    for (let step = 0; step < TABLES.length; step++) {
+    for (let step = 0; step < MIGRATION_COUNT; step++) {
       await db.migrate.down({ migrationSource })
-      seenGoingDown.push((await existingTables(db)).length)
+      seenGoingDown.push(await schemaState(db))
     }
 
     // Assert
-    expect(seenGoingUp).toEqual([1, 2, 3, 4, 5])
-    expect(seenGoingDown).toEqual([4, 3, 2, 1, 0])
+    expect(seenGoingUp).toEqual(['1', '2', '3', '4', '5', '5+published_at'])
+    expect(seenGoingDown).toEqual(['5', '4', '3', '2', '1', '0'])
+  })
+
+  it('give a new debate no publish date, and keep one as a date', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    const { debateId } = await addVaultAndDebate(db)
+    const before = await db('debates').where({ id: debateId }).first()
+
+    // Act
+    await db('debates')
+      .where({ id: debateId })
+      .update({ published_at: new Date('2026-12-18T09:00:00Z') })
+    const after = await db('debates').where({ id: debateId }).first()
+
+    // Assert
+    expect(before.published_at).toBeNull()
+    expect(new Date(after.published_at).toISOString()).toBe(
+      '2026-12-18T09:00:00.000Z',
+    )
   })
 
   it('refuse two vaults with the same number', async () => {
