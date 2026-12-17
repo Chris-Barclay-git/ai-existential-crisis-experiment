@@ -1,0 +1,28 @@
+.room {
+  position: relative;
+}
+
+.hint {
+  margin: var(--space) 0;
+  color: var(--muted);
+}
+
+/* Heard by screen readers, but not seen. */
+.liveRegion {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The replay buttons stay at the bottom of the screen while the chat scrolls. */
+.controlsBar {
+  position: sticky;
+  bottom: 0;
+  margin: var(--space) calc(var(--space) * -1) 0;
+  padding: 0.75rem var(--space);
+  border-top: 1px solid var(--border);
+  background: var(--page);
+}

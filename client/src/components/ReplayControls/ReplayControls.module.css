@@ -1,0 +1,49 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.controls button {
+  min-height: 2.75rem; /* a comfortable tap target on a phone */
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: var(--surface);
+}
+
+.controls .main {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--page);
+}
+
+.controls .main:hover {
+  background: var(--text);
+  opacity: 0.9;
+}
+
+.speeds {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.speeds button {
+  min-width: 2.75rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.speeds button[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--surface-strong);
+}
