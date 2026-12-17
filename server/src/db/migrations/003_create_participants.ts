@@ -5,8 +5,8 @@ export async function up(db: Knex) {
   await db.schema.createTable('participants', (table) => {
     table.increments('id')
     table.integer('debate_id').notNullable().references('id').inTable('debates')
-    table.string('bot_key').notNullable() // claude, gpt, gemini, grok or deepseek
-    table.string('provider').notNullable() // anthropic, openai, google, xai or deepseek
+    table.string('bot_key').notNullable() // claude, gpt, gemini or grok
+    table.string('provider').notNullable() // anthropic, openai, google or xai
     table.string('model_id').notNullable() // the exact versioned model id
     table.decimal('temperature', 4, 2) // empty when the model takes no temperature
     table.text('settings_sent').notNullable() // JSON: the settings actually sent
