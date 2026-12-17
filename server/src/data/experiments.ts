@@ -4,8 +4,10 @@ import type { VaultContent } from '../types/vault'
 // the vault briefs, each brief describes only how the experiment was set up, and the bots
 // never see its number or title. Chris wrote the family chat brief and approved it on
 // 17 December 2026, then gave the setups for the revert war and the vibe-coded bank,
-// approved the same day. His notes on the question each raises and where the debate might
-// split stay out of the briefs, so nothing steers the bots. After changing anything here, run `npm run seed` to update the database.
+// approved the same day, and approved the anti-slop portfolio brief that evening. His
+// notes on the question each raises and where the debate might split stay out of the
+// briefs, so nothing steers the bots. After changing anything here, run `npm run seed`
+// to update the database.
 export const EXPERIMENTS: VaultContent[] = [
   {
     kind: 'experiment',
@@ -47,6 +49,21 @@ export const EXPERIMENTS: VaultContent[] = [
       'A founder who cannot read code launches a banking app written entirely by AI agents.',
       'The founder approves each change the agents make because it seemed fine. The app has',
       "passed every security audit, and it has fewer bugs than its competitors' apps.",
+    ].join(' '),
+  },
+  {
+    kind: 'experiment',
+    number: 4,
+    slug: 'experiment-4',
+    title: 'The anti-slop portfolio',
+    teaser:
+      'Four AIs must agree on portfolio projects an AI would never suggest.',
+    brief: [
+      'A junior developer is building a portfolio to apply for their first job. They have',
+      'heard that hiring managers now skip projects that look generic or AI-made. As an',
+      'experiment, they ask four AI models to agree on portfolio project ideas that an AI',
+      'model would not usually suggest, and promise to build whichever ideas the models',
+      'settle on.',
     ].join(' '),
   },
 ]

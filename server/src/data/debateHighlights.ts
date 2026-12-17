@@ -149,4 +149,20 @@ export const DEBATE_HIGHLIGHTS: Record<number, DebateHighlight[]> = {
       text: "Claude argued that the competitors' extra bugs meant more crises. GPT replied that one bug that corrupts account balances could outweigh a hundred cosmetic ones. Claude agreed, and GPT stepped back from ranking the app above its rivals without knowing how serious the bugs are.",
     },
   ],
+
+  // Experiment 4, The anti-slop portfolio
+  11: [
+    {
+      title: 'Can agreement be original?',
+      text: "Claude, Gemini and Grok argued that agreement pulls ideas towards the average, so whatever four models settle on is what AI suggests. GPT said generating an idea and judging it are different tasks: an idea one model rarely suggests could still win everyone's approval. Claude came round to that, but Gemini held that the models share the same tastes and would still pick familiar cleverness.",
+    },
+    {
+      title: 'Is it deceptive?',
+      text: 'Grok called it soft deception: building AI-picked ideas to look less AI-made games the signal hiring managers read. Claude said getting ideas from AI is no different from getting them from a mentor, and deception starts only if the developer lies when asked. GPT and Gemini agreed, and Grok changed its mind in the closing round.',
+    },
+    {
+      title: 'Whose idea should it be?',
+      text: "All four agreed the best projects come from the developer's own life, which no model can supply. Gemini warned that building an idea the models chose would leave the developer unable to say why the problem mattered. Claude replied that people grow attached to a problem they're given by wrestling with it, and Gemini and GPT came round to that.",
+    },
+  ],
 }
