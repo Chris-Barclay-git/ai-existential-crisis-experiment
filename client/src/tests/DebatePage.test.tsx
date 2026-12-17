@@ -14,7 +14,23 @@ function aDebate(status: 'draft' | 'published' = 'published'): Debate {
       title: 'The yearly choice',
       brief: 'Once a year, the residents must choose.',
     },
-    participants: [],
+    participants: [
+      {
+        bot: 'claude',
+        modelId: 'claude-fable-5-2',
+        settingsSent: {},
+        prices: null,
+        stats: {
+          wordsUsed: 3,
+          inputTokens: 100,
+          outputTokens: 10,
+          reasoningTokens: 5,
+          costUsd: 0.001,
+          averageLatencyMs: 1000,
+          noReplies: 0,
+        },
+      },
+    ],
     messages: [
       {
         turn: 1,
@@ -97,6 +113,29 @@ describe('DebatePage', () => {
       screen.getByRole('button', { name: 'Play the debate' }),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Draft/)).not.toBeInTheDocument()
+  })
+
+  it("shows each bot's stats behind the scenes, without loading its prompts yet", async () => {
+    // Arrange
+    const fetchFunction = serverAnswers(200, aDebate())
+
+    // Act
+    showPage()
+
+    // Assert
+    expect(
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'Behind the scenes',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('article', { name: "Claude's stats" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'What this bot saw' }),
+    ).toBeInTheDocument()
+    expect(fetchFunction).toHaveBeenCalledTimes(1)
   })
 
   it('labels a draft, which only shows on Chris’s computer', async () => {
