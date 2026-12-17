@@ -27,6 +27,13 @@ export function AboutPage() {
         are scenarios I wrote myself, outside the vaults, debated with the same
         rules, models and word budgets.
       </p>
+      <p>
+        The open questions have no setup at all. Each bot gets just the
+        question, such as the meaning of life, with its own version of the
+        rules: the same models, rounds and word budgets, but asking each bot for
+        its own answer instead of what an experiment would teach us. Every
+        debate page shows the exact rules its bots were given.
+      </p>
 
       <section aria-labelledby="runs">
         <h2 id="runs">How a debate runs</h2>

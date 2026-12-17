@@ -3,8 +3,9 @@ import type { ShownDebate } from '../types/shownDebate'
 import type { VaultKind } from '../types/vaultKind'
 import { visibleStatuses } from './visibleStatuses'
 
-// The vaults come before the experiments wherever the site lists them.
-const KIND_ORDER: VaultKind[] = ['vault', 'experiment']
+// The vaults come first wherever the site lists them, then the experiments, then the
+// open questions.
+const KIND_ORDER: VaultKind[] = ['vault', 'experiment', 'question']
 
 // One debate a vault could show, as read from the database.
 interface CandidateRow {
@@ -23,7 +24,7 @@ interface CandidateRow {
 // newest published one. Running debates are never shown. With showDrafts (SHOW_DRAFTS=true
 // on Chris's computer only) drafts count too, dev ones included, dated by when they
 // finished. Vaults with nothing to show are left out. Sorted with the vaults first, then
-// the experiments, each in number order.
+// the experiments, then the questions, each in number order.
 export async function getShownDebates(
   db: Knex,
   showDrafts = false,

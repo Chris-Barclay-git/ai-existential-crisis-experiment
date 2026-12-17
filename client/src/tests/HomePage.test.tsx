@@ -134,6 +134,40 @@ describe('HomePage', () => {
     ).toBeTruthy()
   })
 
+  it('lists the open questions in their own section, last, under /questions', async () => {
+    // Arrange
+    const question = {
+      kind: 'question',
+      number: 1,
+      slug: 'question-1',
+      title: 'The meaning of life',
+      teaser: 'The oldest question there is.',
+      debateId: 11,
+    }
+    serverAnswers({
+      '/api/vaults': { status: 200, body: [VAULT_11, question] },
+    })
+
+    // Act
+    showPage()
+
+    // Assert
+    const questions = await screen.findByRole('region', {
+      name: 'Open questions',
+    })
+    const vaults = screen.getByRole('region', { name: 'The vaults' })
+    expect(
+      within(questions).getByRole('link', {
+        name: 'Read the Question 1 debate',
+      }),
+    ).toHaveAttribute('href', '/questions/question-1')
+    expect(within(vaults).queryByText('The meaning of life')).toBeNull()
+    expect(
+      vaults.compareDocumentPosition(questions) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('leaves out the Experimental section when no experiment is published', async () => {
     // Arrange
     serverAnswers({ '/api/vaults': { status: 200, body: [VAULT_11] } })
@@ -145,6 +179,9 @@ describe('HomePage', () => {
     await screen.findByRole('heading', { level: 2, name: 'The vaults' })
     expect(
       screen.queryByRole('heading', { name: 'Experimental' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Open questions' }),
     ).not.toBeInTheDocument()
   })
 

@@ -6,9 +6,9 @@ import { TEST_DATABASES } from './testDatabases'
 
 const TABLES = ['vaults', 'debates', 'participants', 'messages', 'spend_log']
 
-// How many migrations there are: one per table, then one that adds published_at and one
-// that adds vaults.kind.
-const MIGRATION_COUNT = TABLES.length + 2
+// How many migrations there are: one per table, then one that adds published_at, one that
+// adds vaults.kind and one that lets that kind be a question.
+const MIGRATION_COUNT = TABLES.length + 3
 
 // Checks which of our five tables exist right now.
 async function existingTables(db: Knex) {
@@ -21,8 +21,30 @@ async function existingTables(db: Knex) {
   return found
 }
 
-// Says where the database stands: which tables exist, and whether debates.published_at
-// and vaults.kind do.
+// Whether the vaults table takes an open question: tries one inside a transaction that is
+// always rolled back, so nothing is left behind either way.
+async function acceptsQuestions(db: Knex): Promise<boolean> {
+  const rolledBack = new Error('rolled back')
+  try {
+    await db.transaction(async (trx) => {
+      await trx('vaults').insert({
+        kind: 'question',
+        number: 99,
+        slug: 'question-99',
+        title: 'Test',
+        teaser: 'Test',
+        brief: 'Test',
+      })
+      throw rolledBack
+    })
+  } catch (error) {
+    return error === rolledBack
+  }
+  return false
+}
+
+// Says where the database stands: which tables exist, whether debates.published_at and
+// vaults.kind do, and whether that kind takes a question.
 async function schemaState(db: Knex) {
   const tables = await existingTables(db)
   const publishedAt =
@@ -30,7 +52,8 @@ async function schemaState(db: Knex) {
     (await db.schema.hasColumn('debates', 'published_at'))
   const kind =
     tables.includes('vaults') && (await db.schema.hasColumn('vaults', 'kind'))
-  return `${tables.length}${publishedAt ? '+published_at' : ''}${kind ? '+kind' : ''}`
+  const question = kind && (await acceptsQuestions(db))
+  return `${tables.length}${publishedAt ? '+published_at' : ''}${kind ? '+kind' : ''}${question ? '+question' : ''}`
 }
 
 // Adds a vault and a draft debate about it, the smallest valid rows to build on.
@@ -117,8 +140,10 @@ describe.each(TEST_DATABASES)('migrations on $name', ({ connect }) => {
       '5',
       '5+published_at',
       '5+published_at+kind',
+      '5+published_at+kind+question',
     ])
     expect(seenGoingDown).toEqual([
+      '5+published_at+kind',
       '5+published_at',
       '5',
       '4',
@@ -152,7 +177,7 @@ describe.each(TEST_DATABASES)('migrations on $name', ({ connect }) => {
   it('make every vault already saved a vault, keeping its debates', async () => {
     // Arrange
     db = await connect()
-    for (let step = 0; step < MIGRATION_COUNT - 1; step++) {
+    for (let step = 0; step < MIGRATION_COUNT - 2; step++) {
       await db.migrate.up({ migrationSource })
     }
     const { vaultId, debateId } = await addVaultAndDebate(db)
@@ -188,7 +213,7 @@ describe.each(TEST_DATABASES)('migrations on $name', ({ connect }) => {
     expect(kinds.sort()).toEqual(['experiment', 'vault'])
   })
 
-  it('refuse a kind that is not vault or experiment', async () => {
+  it('refuse a kind that is not vault, experiment or question', async () => {
     // Arrange
     db = await connect()
     await migrate(db)
@@ -207,7 +232,96 @@ describe.each(TEST_DATABASES)('migrations on $name', ({ connect }) => {
     await expect(act).rejects.toThrow()
   })
 
-  it('make numbers unique across all vaults again when rolled back one step', async () => {
+  it('allow an open question beside a vault and an experiment of the same number', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    await addVaultAndDebate(db)
+    await db('vaults').insert({
+      kind: 'experiment',
+      number: 11,
+      slug: 'experiment-11',
+      title: 'Test',
+      teaser: 'Test',
+      brief: 'Test',
+    })
+
+    // Act
+    await db('vaults').insert({
+      kind: 'question',
+      number: 11,
+      slug: 'question-11',
+      title: 'Test',
+      teaser: 'Test',
+      brief: 'Test',
+    })
+
+    // Assert
+    const kinds = await db('vaults').where({ number: 11 }).pluck('kind')
+    expect(kinds.sort()).toEqual(['experiment', 'question', 'vault'])
+  })
+
+  it('keep every vault, its debate and the unique rules when questions are allowed', async () => {
+    // Arrange
+    db = await connect()
+    for (let step = 0; step < MIGRATION_COUNT - 1; step++) {
+      await db.migrate.up({ migrationSource })
+    }
+    const { vaultId, debateId } = await addVaultAndDebate(db)
+
+    // Act
+    await db.migrate.up({ migrationSource })
+    const sameSlug = db('vaults').insert({
+      number: 12,
+      slug: 'vault-11',
+      title: 'Copy',
+      teaser: 'Copy',
+      brief: 'Copy',
+    })
+
+    // Assert
+    const vault = await db('vaults').where({ id: vaultId }).first()
+    const debate = await db('debates').where({ id: debateId }).first()
+    expect(vault).toMatchObject({ kind: 'vault', number: 11, slug: 'vault-11' })
+    expect(debate.vault_id).toBe(vaultId)
+    await expect(sameSlug).rejects.toThrow()
+    await expect(
+      db('debates').insert({
+        vault_id: 999,
+        status: 'draft',
+        models_set: 'dev',
+        rounds: 3,
+        turn_word_cap: 100,
+        debate_word_budget: 250,
+        prompt_version: 'v1',
+        system_prompt: 'Rules',
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('remove the questions and refuse new ones when rolled back one step', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    await addVaultAndDebate(db)
+    await db('vaults').insert({
+      kind: 'question',
+      number: 1,
+      slug: 'question-1',
+      title: 'Test',
+      teaser: 'Test',
+      brief: 'Test',
+    })
+
+    // Act
+    await db.migrate.down({ migrationSource })
+
+    // Assert
+    expect(await db('vaults').pluck('slug')).toEqual(['vault-11'])
+    expect(await acceptsQuestions(db)).toBe(false)
+  })
+
+  it('make numbers unique across all vaults again when rolled back two steps', async () => {
     // Arrange
     db = await connect()
     await migrate(db)
@@ -222,6 +336,7 @@ describe.each(TEST_DATABASES)('migrations on $name', ({ connect }) => {
     })
 
     // Act
+    await db.migrate.down({ migrationSource })
     await db.migrate.down({ migrationSource })
     const act = db('vaults').insert({
       number: 11,

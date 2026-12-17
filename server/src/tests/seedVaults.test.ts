@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect } from 'vitest'
 import type { Knex } from 'knex'
 import { EXPERIMENTS } from '../data/experiments'
+import { QUESTIONS } from '../data/questions'
 import { VAULTS } from '../data/vaults'
 import { migrate } from '../db/migrate'
 import { seedVaults } from '../db/seeds/seedVaults'
@@ -13,7 +14,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
     await db.destroy()
   })
 
-  it('adds every vault and every experiment', async () => {
+  it('adds every vault, experiment and question', async () => {
     // Arrange
     db = await connect()
     await migrate(db)
@@ -37,6 +38,9 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
       'experiment-3',
       'experiment-4',
     ])
+    expect(
+      await db('vaults').where({ kind: 'question' }).pluck('slug'),
+    ).toEqual(['question-1'])
   })
 
   it('keeps one row per vault when it runs twice', async () => {
@@ -50,7 +54,9 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
 
     // Assert
     const [{ count }] = await db('vaults').count({ count: '*' })
-    expect(Number(count)).toBe(VAULTS.length + EXPERIMENTS.length)
+    expect(Number(count)).toBe(
+      VAULTS.length + EXPERIMENTS.length + QUESTIONS.length,
+    )
   })
 
   it('updates a vault whose brief has changed, keeping its id', async () => {
@@ -64,6 +70,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
         vault.number === 11 ? { ...vault, brief: 'A rewritten brief.' } : vault,
       ),
       ...EXPERIMENTS,
+      ...QUESTIONS,
     ]
 
     // Act
@@ -82,6 +89,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
     const withoutVault95 = [
       ...VAULTS.filter((vault) => vault.number !== 95),
       ...EXPERIMENTS,
+      ...QUESTIONS,
     ]
 
     // Act
@@ -114,6 +122,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
     const withoutVault95 = [
       ...VAULTS.filter((vault) => vault.number !== 95),
       ...EXPERIMENTS,
+      ...QUESTIONS,
     ]
 
     // Act
@@ -224,5 +233,36 @@ describe('EXPERIMENTS', () => {
 
     // Assert
     expect(named).toEqual([])
+  })
+})
+
+describe('QUESTIONS', () => {
+  it('lists the questions in number order, each marked as a question with a matching slug', () => {
+    // Arrange
+    const numbers = QUESTIONS.map((question) => question.number)
+
+    // Act
+    const slugsMatch = QUESTIONS.every(
+      (question) =>
+        question.kind === 'question' &&
+        question.slug === `question-${question.number}`,
+    )
+
+    // Assert
+    expect(numbers).toEqual([...numbers].sort((a, b) => a - b))
+    expect(new Set(numbers).size).toBe(QUESTIONS.length)
+    expect(slugsMatch).toBe(true)
+  })
+
+  it('gives each question as its whole brief: one sentence ending in a question mark', () => {
+    // Arrange
+    const briefs = QUESTIONS.map((question) => question.brief)
+
+    // Act
+    const plain = briefs.filter((brief) => /^[^.?!]+\?$/.test(brief))
+
+    // Assert
+    expect(plain).toEqual(briefs)
+    expect(briefs[0]).toBe('What is the meaning of life?')
   })
 })

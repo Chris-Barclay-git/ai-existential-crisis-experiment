@@ -7,13 +7,13 @@ export interface DebateCommand {
   debateId: number
 }
 
-// What `npm run debate` was asked to do: start a new debate on a vault or experiment,
-// resume one, or
-// run a publishing command (then `command` is set and nothing else matters).
+// What `npm run debate` was asked to do: start a new debate on a vault, experiment or
+// question, resume one, or run a publishing command (then `command` is set and nothing
+// else matters).
 export interface DebateArgs {
   command: DebateCommand | null
-  vault: number | null // the vault's or experiment's number, for a new debate
-  vaultKind: VaultKind // --vault or --experiment
+  vault: number | null // the vault's, experiment's or question's number, for a new debate
+  vaultKind: VaultKind // --vault, --experiment or --question
   resume: number | null // --resume: the debate to carry on
   setName: ModelSetName
   dryRun: boolean

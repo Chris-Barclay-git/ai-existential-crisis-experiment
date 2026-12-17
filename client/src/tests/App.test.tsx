@@ -65,6 +65,20 @@ describe('App', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading the debate…')
   })
 
+  it("shows a question's debate page at /questions/:slug", () => {
+    // Arrange
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    )
+
+    // Act
+    showAt('/questions/question-1')
+
+    // Assert
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the debate…')
+  })
+
   it('shows a not-found page, with a way home, at any other address', () => {
     // Arrange
     const address = '/nowhere'

@@ -57,6 +57,18 @@ describe('AboutPage', () => {
     expect(text).not.toContain('slideshow')
   })
 
+  it('explains the open questions get no setup and their own version of the rules', () => {
+    // Arrange
+    render(<AboutPage />)
+
+    // Act
+    const text = screen.getByRole('main').textContent
+
+    // Assert
+    expect(text).toContain('The open questions have no setup at all.')
+    expect(text).toContain('with its own version of the rules')
+  })
+
   it("links to the project's code on GitHub", () => {
     // Arrange
     render(<AboutPage />)

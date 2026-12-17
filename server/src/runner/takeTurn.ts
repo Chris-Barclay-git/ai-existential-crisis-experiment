@@ -78,6 +78,7 @@ export async function takeTurn(input: TurnInput): Promise<TurnResult> {
   const prompt = buildTurnPrompt({
     bot: participant.bot,
     bots: debate.participants.map((p) => p.bot),
+    kind: debate.vaultKind,
     brief: debate.brief,
     round: input.round,
     transcript: input.transcript,

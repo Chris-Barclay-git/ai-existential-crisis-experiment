@@ -29,7 +29,7 @@ import { formatPublishResult } from '../runner/formatPublishResult'
 import { formatTurn } from '../runner/formatTurn'
 import { orchestrate } from '../runner/orchestrate'
 import { parseDebateArgs } from '../runner/parseDebateArgs'
-import { PROMPT_VERSION, SYSTEM_PROMPT } from '../runner/prompts/system'
+import { PROMPT_SETS } from '../runner/prompts/promptSets'
 import type { DebateArgs, DebateCommand } from '../types/debateArgs'
 import type { BotKey, Provider } from '../types/models'
 import type { ReplyFunction } from '../types/turn'
@@ -73,15 +73,19 @@ async function play(db: Knex, debateId: number, maxCostUsd: number | null) {
 async function start(db: Knex, args: DebateArgs) {
   const vault = await getVaultByNumber(db, args.vault!, args.vaultKind)
   if (!vault) {
-    const file =
-      args.vaultKind === 'vault' ? 'data/vaults.ts' : 'data/experiments.ts'
+    const file = {
+      vault: 'data/vaults.ts',
+      experiment: 'data/experiments.ts',
+      question: 'data/questions.ts',
+    }[args.vaultKind]
     throw new Error(
       `${vaultLabel(args.vaultKind, args.vault!)} is not in the database. Check ${file} and run npm run seed.`,
     )
   }
 
   const bots = MODEL_SETS[args.setName].bots
-  const estimate = estimateWorstCase(bots, SYSTEM_PROMPT, vault.brief)
+  const prompts = PROMPT_SETS[vault.kind]
+  const estimate = estimateWorstCase(bots, prompts.systemPrompt, vault.brief)
   const spend = await getSpendByProvider(db)
   const spent = Object.fromEntries(
     Object.entries(spend).map(([provider, s]) => [provider, s.costUsd]),
@@ -100,6 +104,7 @@ async function start(db: Knex, args: DebateArgs) {
         buildTurnPrompt({
           bot,
           bots: BOT_KEYS,
+          kind: vault.kind,
           brief: vault.brief,
           round: 1,
           transcript: [],
@@ -112,8 +117,8 @@ async function start(db: Knex, args: DebateArgs) {
         vault,
         setName: args.setName,
         bots,
-        systemPrompt: SYSTEM_PROMPT,
-        promptVersion: PROMPT_VERSION,
+        systemPrompt: prompts.systemPrompt,
+        promptVersion: prompts.version,
         openingPrompts,
         estimate,
         capUsd: SPEND_CAP_USD,
@@ -135,11 +140,11 @@ async function start(db: Knex, args: DebateArgs) {
     vaultId: vault.id,
     setName: args.setName,
     bots,
-    systemPrompt: SYSTEM_PROMPT,
-    promptVersion: PROMPT_VERSION,
+    systemPrompt: prompts.systemPrompt,
+    promptVersion: prompts.version,
   })
   console.log(
-    `Debate ${debateId} started: ${vaultLabel(vault.kind, vault.number)}, "${vault.title}", ${args.setName} models, prompt version ${PROMPT_VERSION}. Worst case US$${estimate.totalUsd.toFixed(2)}.\n`,
+    `Debate ${debateId} started: ${vaultLabel(vault.kind, vault.number)}, "${vault.title}", ${args.setName} models, prompt version ${prompts.version}. Worst case US$${estimate.totalUsd.toFixed(2)}.\n`,
   )
   await play(db, debateId, args.maxCostUsd)
 }

@@ -11,17 +11,18 @@ import type { LoadedDebate } from '../types/loadedDebate'
 import type { ReplyFunction, TurnReply, TurnRequest } from '../types/turn'
 import type { VaultKind } from '../types/vaultKind'
 
-// Sets up the database with the vaults and one new dev debate on the given vault, and
-// returns the debate as loaded. Safe to call again on the same database for a second
+// Sets up the database with the vaults and one new dev debate on the given vault (or
+// experiment or question, by kind), and returns the debate as loaded. Safe to call again on the same database for a second
 // debate. Shared by the turn, orchestrator and clean memory tests.
 export async function startFakeDebate(
   db: Knex,
   vaultNumber = 11,
   systemPrompt = 'The rules.',
+  kind: VaultKind = 'vault',
 ): Promise<LoadedDebate> {
   await migrate(db)
   await seedVaults(db)
-  const vault = (await getVaultByNumber(db, vaultNumber))!
+  const vault = (await getVaultByNumber(db, vaultNumber, kind))!
   const id = await createDebate(db, {
     vaultId: vault.id,
     setName: 'dev',

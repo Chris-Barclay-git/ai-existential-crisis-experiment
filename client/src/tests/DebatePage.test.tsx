@@ -248,6 +248,44 @@ describe('DebatePage', () => {
     )
   })
 
+  it('labels a question as one, shown under "The question"', async () => {
+    // Arrange
+    const debate = aDebate()
+    const fetchFunction = serverAnswers(200, {
+      ...debate,
+      vault: {
+        kind: 'question',
+        number: 1,
+        slug: 'question-1',
+        title: 'The meaning of life',
+        brief: 'What is the meaning of life?',
+      },
+    })
+
+    // Act
+    render(
+      <MemoryRouter initialEntries={['/questions/question-1']}>
+        <Routes>
+          <Route path="/questions/:slug" element={<DebatePage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    // Assert
+    expect(
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'The question',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Question 1')).toBeInTheDocument()
+    expect(screen.getByText('What is the meaning of life?')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'The experiment' }),
+    ).not.toBeInTheDocument()
+    expect(fetchFunction).toHaveBeenCalledWith('/api/vaults/question-1/debate')
+  })
+
   it('labels a draft, which only shows on Chris’s computer', async () => {
     // Arrange
     serverAnswers(200, aDebate('draft'))

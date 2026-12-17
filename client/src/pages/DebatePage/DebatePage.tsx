@@ -59,7 +59,11 @@ export function DebatePage() {
           </header>
 
           <section className={styles.brief} aria-labelledby="brief-heading">
-            <h2 id="brief-heading">The experiment</h2>
+            <h2 id="brief-heading">
+              {state.debate.vault.kind === 'question'
+                ? 'The question'
+                : 'The experiment'}
+            </h2>
             <p>{state.debate.vault.brief}</p>
           </section>
 
