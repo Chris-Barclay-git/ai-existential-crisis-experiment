@@ -1,0 +1,68 @@
+.skeleton {
+  min-height: 22rem;
+}
+
+/* Heard by screen readers, but not seen. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bar,
+.dot {
+  background: var(--surface-strong);
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+.bar {
+  flex: 1;
+  height: 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.short {
+  width: 6rem;
+  flex: none;
+}
+
+.title {
+  width: 70%;
+  height: 1.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.row .bar {
+  margin-bottom: 0;
+}
+
+.dot {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .dot {
+    animation: none;
+  }
+}
