@@ -31,6 +31,7 @@ const RESULTS: ResultSlide[] = [
       { bot: 'claude', verdict: 'It cannot be justified.' },
       { bot: 'gpt', verdict: null },
     ],
+    highlights: [{ title: 'Is it fair?', text: 'Claude and GPT disagreed.' }],
   },
 ]
 

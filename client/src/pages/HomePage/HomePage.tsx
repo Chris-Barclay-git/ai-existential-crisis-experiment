@@ -5,8 +5,8 @@ import { useResults } from '../../hooks/useResults'
 import { useVaults } from '../../hooks/useVaults'
 import styles from './HomePage.module.css'
 
-// The home page: what the site is, the results slideshow with every bot's verdict on each
-// vault and experiment, then the list of vaults to read and the experimental debates. Grey shapes stand in for the slideshow while the
+// The home page: what the site is, the results slideshow with what the bots argued about
+// on each vault and experiment, then the list of vaults to read and the experimental debates. Grey shapes stand in for the slideshow while the
 // results load. A list with nothing published is left out, since the slideshow already
 // says the debates are on their way.
 export function HomePage() {
@@ -22,8 +22,8 @@ export function HomePage() {
       <h1>AI Existential Crisis Experiment</h1>
       <p className={styles.intro}>
         Four AI models debate what the vault experiments would teach us if they
-        were real, and a few experiments of our own. Here is where each one
-        landed.
+        were real, and a few experiments of our own. Here is what they argued
+        about.
       </p>
 
       {results.status === 'loading' && <ResultsSkeleton />}

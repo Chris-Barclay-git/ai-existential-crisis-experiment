@@ -17,6 +17,7 @@ function aSlide(number: number): ResultSlide {
       title: `Vault ${number} title`,
     },
     verdicts: [{ bot: 'claude', verdict: `Verdict on ${number}.` }],
+    highlights: [],
   }
 }
 

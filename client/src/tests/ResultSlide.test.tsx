@@ -18,6 +18,7 @@ const SLIDE: Slide = {
     { bot: 'claude', verdict: 'The experiment is unjust.' },
     { bot: 'grok', verdict: null },
   ],
+  highlights: [],
 }
 
 // Draws the slide as the second of three.
@@ -60,6 +61,52 @@ describe('ResultSlide', () => {
       'ClClaude: The experiment is unjust.',
       'GrGrok: No verdict',
     ])
+  })
+
+  it('shows what they argued about instead of the verdicts, when there is a summary', () => {
+    // Arrange
+    const slide: Slide = {
+      ...SLIDE,
+      highlights: [
+        { title: 'Is it fair?', text: 'Claude and GPT disagreed.' },
+        { title: 'Would it work?', text: 'Gemini and Grok agreed.' },
+      ],
+    }
+
+    // Act
+    render(
+      <MemoryRouter>
+        <ResultSlide slide={slide} position={1} count={1} />
+      </MemoryRouter>,
+    )
+
+    // Assert
+    expect(
+      screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent),
+    ).toEqual(['Is it fair?', 'Would it work?'])
+    expect(screen.getByText('Claude and GPT disagreed.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Our summary of the debate, not written by the bots.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('The experiment is unjust.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the verdicts for an older answer that has no summaries at all', () => {
+    // Arrange
+    const older: Partial<Slide> = { ...SLIDE }
+    delete older.highlights
+
+    // Act
+    render(
+      <MemoryRouter>
+        <ResultSlide slide={older as Slide} position={1} count={1} />
+      </MemoryRouter>,
+    )
+
+    // Assert
+    expect(screen.getByText('The experiment is unjust.')).toBeInTheDocument()
   })
 
   it("links to the vault's debate", () => {

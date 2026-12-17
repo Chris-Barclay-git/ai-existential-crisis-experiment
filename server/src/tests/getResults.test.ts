@@ -32,7 +32,7 @@ describe.each(TEST_DATABASES)('getResults on $name', ({ connect }) => {
     const id = await publishedDebate(db, 11, { gpt: 'It is unjustifiable.' })
 
     // Act
-    const slides = await getResults(db)
+    const slides = await getResults(db, false, {})
 
     // Assert
     expect(slides).toEqual([
@@ -51,8 +51,22 @@ describe.each(TEST_DATABASES)('getResults on $name', ({ connect }) => {
           { bot: 'gemini', verdict: 'Gemini has decided.' },
           { bot: 'grok', verdict: 'Grok has decided.' },
         ],
+        highlights: [],
       },
     ])
+  })
+
+  it("gives each slide its debate's summary of what they argued about", async () => {
+    // Arrange
+    db = await connect()
+    const id = await publishedDebate(db, 11)
+    const point = { title: 'Is it fair?', text: 'Claude and GPT disagreed.' }
+
+    // Act
+    const slides = await getResults(db, false, { [id]: [point] })
+
+    // Assert
+    expect(slides[0].highlights).toEqual([point])
   })
 
   it('gives null for a bot that left out its verdict', async () => {

@@ -37,3 +37,26 @@
   color: var(--text);
   font-weight: 600;
 }
+
+.points {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+}
+
+.points p {
+  margin: 0;
+}
+
+.note {
+  margin: -0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}

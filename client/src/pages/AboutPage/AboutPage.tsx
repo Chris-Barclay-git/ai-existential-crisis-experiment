@@ -23,7 +23,9 @@ export function AboutPage() {
         <p>
           Claude, GPT, Gemini and Grok each speak as themselves, over three
           rounds: an opening, a rebuttal and a closing. Each closing ends with a
-          one-line verdict, which is what the slideshow on the home page shows.
+          one-line verdict, shown on each debate&apos;s page under where they
+          landed. The slideshow on the home page shows my summary of what they
+          argued about.
         </p>
         <p>
           I run each debate once, on my own computer, with a small program that

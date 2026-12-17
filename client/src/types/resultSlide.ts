@@ -1,4 +1,5 @@
 import type { VaultKind } from './vaultKind'
+import type { DebateHighlight } from './debateHighlight'
 import type { Verdict } from './verdict'
 
 // One slide of the home page results slideshow, as GET /api/results sends it: a vault, its
@@ -13,4 +14,5 @@ export interface ResultSlide {
     title: string
   }
   verdicts: Verdict[]
+  highlights: DebateHighlight[] // what they argued about; empty if not written yet
 }

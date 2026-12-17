@@ -40,6 +40,9 @@ const RESULTS = [
       title: 'The yearly choice',
     },
     verdicts: [{ bot: 'gemini', verdict: 'It teaches nothing.' }],
+    highlights: [
+      { title: 'Is this Milgram again?', text: 'Gemini and Claude disagreed.' },
+    ],
   },
 ]
 
@@ -85,7 +88,7 @@ describe('HomePage', () => {
     expect(fetchFunction).toHaveBeenCalledWith('/api/vaults')
   })
 
-  it("shows the results slideshow with each vault's verdicts", async () => {
+  it('shows the results slideshow with what they argued about on each vault', async () => {
     // Arrange
     serverAnswers({ '/api/results': { status: 200, body: RESULTS } })
 
@@ -99,7 +102,7 @@ describe('HomePage', () => {
         name: 'The yearly choice',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText('It teaches nothing.')).toBeInTheDocument()
+    expect(screen.getByText('Gemini and Claude disagreed.')).toBeInTheDocument()
   })
 
   it('lists the vaults, each linking to its debate', async () => {
