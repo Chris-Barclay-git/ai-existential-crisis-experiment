@@ -1,5 +1,5 @@
 // The whole server with everything connected, but not yet listening for requests.
-// index.ts starts it on your own computer (npm run dev), and vercel.ts (ticket 28) hands
+// index.ts starts it on your own computer (npm run dev), and vercel.ts hands
 // the same app to Vercel.
 
 import { createApp } from './app'
