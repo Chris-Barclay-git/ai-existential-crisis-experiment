@@ -12,6 +12,7 @@ describe('parseDebateArgs', () => {
     // Assert
     expect(parsed).toEqual({
       vault: 11,
+      resume: null,
       setName: 'flagship',
       dryRun: false,
       maxCostUsd: null,
@@ -36,6 +37,7 @@ describe('parseDebateArgs', () => {
     // Assert
     expect(parsed).toEqual({
       vault: 95,
+      resume: null,
       setName: 'dev',
       dryRun: true,
       maxCostUsd: 1.5,
@@ -61,9 +63,9 @@ describe('parseDebateArgs', () => {
     const acts = args.map((a) => () => parseDebateArgs(a))
 
     // Assert
-    expect(acts[0]).toThrow('--vault needs a vault number, not "eleven"')
-    expect(acts[1]).toThrow('--vault needs a vault number, not ""')
-    expect(acts[2]).toThrow('--vault needs a vault number, not "-11"')
+    expect(acts[0]).toThrow('--vault needs a number, not "eleven"')
+    expect(acts[1]).toThrow('--vault needs a number, not ""')
+    expect(acts[2]).toThrow('--vault needs a number, not "-11"')
   })
 
   it('refuses an unknown model set', () => {
@@ -101,5 +103,52 @@ describe('parseDebateArgs', () => {
 
     // Assert
     expect(act).toThrow('Unexpected argument "--dryrun"')
+  })
+
+  it('resumes a debate by its id, with a cost limit if given', () => {
+    // Arrange
+    const args = ['--resume', '7', '--max-cost', '2']
+
+    // Act
+    const parsed = parseDebateArgs(args)
+
+    // Assert
+    expect(parsed).toEqual({
+      vault: null,
+      resume: 7,
+      setName: 'flagship',
+      dryRun: false,
+      maxCostUsd: 2,
+    })
+  })
+
+  it('refuses to mix --resume with a vault, a model set or a dry run', () => {
+    // Arrange
+    const mixes = [
+      ['--resume', '7', '--vault', '11'],
+      ['--resume', '7', '--models', 'dev'],
+      ['--resume', '7', '--dry-run'],
+    ]
+
+    // Act
+    const acts = mixes.map((args) => () => parseDebateArgs(args))
+
+    // Assert
+    for (const act of acts) {
+      expect(act).toThrow(
+        '--resume carries on a debate with the vault and models',
+      )
+    }
+  })
+
+  it('refuses a debate id that is not a number', () => {
+    // Arrange
+    const args = ['--resume', 'last']
+
+    // Act
+    const act = () => parseDebateArgs(args)
+
+    // Assert
+    expect(act).toThrow('--resume needs a number, not "last"')
   })
 })

@@ -8,6 +8,7 @@ export interface SpendCapInput {
   planned: Record<Provider, number> // the most this run, or this call, could still cost
   capUsd: number // the most ever to be spent with each company
   maxCostUsd: number | null // --max-cost: the most this run may cost in all
+  alreadyInRunUsd?: number // spent or committed by this run already, for --max-cost
 }
 
 const usd = (amount: number) => `US$${amount.toFixed(2)}`
@@ -32,10 +33,9 @@ export function checkSpendCap(input: SpendCapInput): SpendCheck {
     }
   }
 
-  const total = Object.values(input.planned).reduce(
-    (sum, cost) => sum + cost,
-    0,
-  )
+  const total =
+    (input.alreadyInRunUsd ?? 0) +
+    Object.values(input.planned).reduce((sum, cost) => sum + cost, 0)
   if (input.maxCostUsd !== null && total > input.maxCostUsd) {
     reasons.push(
       `This run could cost up to ${usd(total)}, more than --max-cost ${usd(input.maxCostUsd)}.`,

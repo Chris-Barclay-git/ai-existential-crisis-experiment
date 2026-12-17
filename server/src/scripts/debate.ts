@@ -1,41 +1,90 @@
 // npm run debate -- --vault <number> [--models dev] [--dry-run] [--max-cost <US$>]
-// With --dry-run: prints the prompts, the worst-case cost and the spending cap check, reading
-// the database but calling no AI, so it is free. Running a real debate comes with the
-// orchestrator in ticket 15.
+// npm run debate -- --resume <debate id> [--max-cost <US$>]
+// Runs a new debate on a vault and saves it as a draft, printing each turn as it happens;
+// or, with --resume, finishes a debate that stopped. A real run calls the AI companies and
+// costs money. With --dry-run it prints the prompts, the worst-case cost and the spending
+// cap check instead, reading the database but calling no AI, so it is free.
+import type { Knex } from 'knex'
 import { BOT_KEYS, MODEL_SETS } from '../data/models'
 import { SPEND_CAP_USD } from '../data/spendSettings'
 import { createConnection } from '../db/connection'
+import { createDebate } from '../db/createDebate'
 import { getSpendByProvider } from '../db/getSpendByProvider'
 import { getVaultByNumber } from '../db/getVaultByNumber'
+import { loadDebate } from '../db/loadDebate'
 import { readRunnerDatabaseUrl } from '../lib/readRunnerDatabaseUrl'
 import { runScript } from '../lib/runScript'
+import { createReplyFunction } from '../runner/adapters/createReplyFunction'
 import { buildTurnPrompt } from '../runner/buildTurnPrompt'
 import { checkSpendCap } from '../runner/checkSpendCap'
 import { estimateWorstCase } from '../runner/estimateWorstCase'
 import { formatDryRun } from '../runner/formatDryRun'
+import { formatTurn } from '../runner/formatTurn'
+import { orchestrate } from '../runner/orchestrate'
 import { parseDebateArgs } from '../runner/parseDebateArgs'
 import { PROMPT_VERSION, SYSTEM_PROMPT } from '../runner/prompts/system'
-import type { BotKey } from '../types/models'
-import type { Provider } from '../types/models'
+import type { DebateArgs } from '../types/debateArgs'
+import type { BotKey, Provider } from '../types/models'
+import type { ReplyFunction } from '../types/turn'
 
-await runScript(async () => {
-  const args = parseDebateArgs(process.argv.slice(2))
-  if (!args.dryRun) {
+// Plays a debate, or the rest of it, with each bot's real adapter, and says how it ended.
+async function play(db: Knex, debateId: number, maxCostUsd: number | null) {
+  const debate = (await loadDebate(db, debateId))!
+  const replies = Object.fromEntries(
+    debate.participants.map((p) => [p.bot, createReplyFunction(p)]),
+  ) as Record<BotKey, ReplyFunction>
+  const started = Date.now()
+
+  const outcome = await orchestrate({
+    db,
+    debateId,
+    replies,
+    capUsd: SPEND_CAP_USD,
+    maxCostUsd,
+    onTurn: (result) => console.log(formatTurn(result)),
+  })
+
+  const minutes = ((Date.now() - started) / 60_000).toFixed(1)
+  if (outcome.status === 'stopped') {
+    console.log(
+      [
+        `Debate ${debateId} stopped before a spending limit, after ${minutes} minutes:`,
+        ...outcome.reasons.map((reason) => `- ${reason}`),
+        `Everything said so far is saved. To finish it: npm run debate -- --resume ${debateId}`,
+      ].join('\n'),
+    )
+    return
+  }
+  const saved = await db('debates').where({ id: debateId }).first()
+  console.log(
+    `Debate ${debateId} finished in ${minutes} minutes and is saved as a draft. It cost US$${Number(saved.estimated_cost_usd).toFixed(4)}, retries and failed calls included.`,
+  )
+}
+
+// Starts a new debate after checking its worst case against the spending cap, or with
+// --dry-run shows what it would send and could cost without calling any AI.
+async function start(db: Knex, args: DebateArgs) {
+  const vault = await getVaultByNumber(db, args.vault!)
+  if (!vault) {
     throw new Error(
-      'Running a real debate comes with the orchestrator in ticket 15. Add --dry-run to see the prompts and the worst-case cost.',
+      `Vault ${args.vault} is not in the database. Check data/vaults.ts and run npm run seed.`,
     )
   }
 
-  const db = createConnection(readRunnerDatabaseUrl())
-  try {
-    const vault = await getVaultByNumber(db, args.vault)
-    if (!vault) {
-      throw new Error(
-        `Vault ${args.vault} is not in the database. Check data/vaults.ts and run npm run seed.`,
-      )
-    }
+  const bots = MODEL_SETS[args.setName].bots
+  const estimate = estimateWorstCase(bots, SYSTEM_PROMPT, vault.brief)
+  const spend = await getSpendByProvider(db)
+  const spent = Object.fromEntries(
+    Object.entries(spend).map(([provider, s]) => [provider, s.costUsd]),
+  ) as Record<Provider, number>
+  const check = checkSpendCap({
+    spent,
+    planned: estimate.byProvider,
+    capUsd: SPEND_CAP_USD,
+    maxCostUsd: args.maxCostUsd,
+  })
 
-    const bots = MODEL_SETS[args.setName].bots
+  if (args.dryRun) {
     const openingPrompts = Object.fromEntries(
       BOT_KEYS.map((bot) => [
         bot,
@@ -49,19 +98,6 @@ await runScript(async () => {
         }),
       ]),
     ) as Record<BotKey, string>
-
-    const estimate = estimateWorstCase(bots, SYSTEM_PROMPT, vault.brief)
-    const spend = await getSpendByProvider(db)
-    const spent = Object.fromEntries(
-      Object.entries(spend).map(([provider, s]) => [provider, s.costUsd]),
-    ) as Record<Provider, number>
-    const check = checkSpendCap({
-      spent,
-      planned: estimate.byProvider,
-      capUsd: SPEND_CAP_USD,
-      maxCostUsd: args.maxCostUsd,
-    })
-
     console.log(
       formatDryRun({
         vault,
@@ -75,6 +111,46 @@ await runScript(async () => {
         check,
       }),
     )
+    return
+  }
+
+  if (!check.allowed) {
+    throw new Error(
+      [
+        'This run could pass a spending limit, so it did not start:',
+        ...check.reasons,
+      ].join('\n- '),
+    )
+  }
+  const debateId = await createDebate(db, {
+    vaultId: vault.id,
+    setName: args.setName,
+    bots,
+    systemPrompt: SYSTEM_PROMPT,
+    promptVersion: PROMPT_VERSION,
+  })
+  console.log(
+    `Debate ${debateId} started: Vault ${vault.number}, "${vault.title}", ${args.setName} models, prompt version ${PROMPT_VERSION}. Worst case US$${estimate.totalUsd.toFixed(2)}.\n`,
+  )
+  await play(db, debateId, args.maxCostUsd)
+}
+
+await runScript(async () => {
+  const args = parseDebateArgs(process.argv.slice(2))
+  const db = createConnection(readRunnerDatabaseUrl())
+  try {
+    if (args.resume === null) {
+      await start(db, args)
+      return
+    }
+    const debate = await loadDebate(db, args.resume)
+    if (!debate) {
+      throw new Error(`There is no debate ${args.resume}.`)
+    }
+    console.log(
+      `Resuming debate ${debate.id} (Vault ${debate.vaultNumber}, ${debate.setName} models): ${debate.turns.length} of 12 turns saved.\n`,
+    )
+    await play(db, debate.id, args.maxCostUsd)
   } finally {
     await db.destroy()
   }
