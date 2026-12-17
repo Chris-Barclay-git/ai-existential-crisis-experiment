@@ -7,7 +7,7 @@ import type { Debate } from '../types/debate'
 // A debate with one message, in a status.
 function aDebate(status: 'draft' | 'published' = 'published'): Debate {
   return {
-    debate: { id: 1, status, debateWordBudget: 250 },
+    debate: { id: 1, status, rounds: 3, debateWordBudget: 250 },
     vault: {
       number: 11,
       slug: 'vault-11',
@@ -136,6 +136,41 @@ describe('DebatePage', () => {
       screen.getByRole('button', { name: 'What this bot saw' }),
     ).toBeInTheDocument()
     expect(fetchFunction).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows where each bot landed near the top, once the debate has a closing round', async () => {
+    // Arrange
+    const debate = aDebate()
+    debate.messages.push({
+      ...debate.messages[0],
+      turn: 9,
+      round: 3,
+      kind: 'closing',
+      text: 'I hold my view.\nVerdict: It is unjust.',
+      verdict: 'It is unjust.',
+    })
+    serverAnswers(200, debate)
+
+    // Act
+    showPage()
+
+    // Assert
+    const box = await screen.findByRole('region', { name: 'Where they landed' })
+    expect(box).toHaveTextContent('Claude: It is unjust.')
+  })
+
+  it('leaves out where they landed when no bot has reached the closing round', async () => {
+    // Arrange
+    serverAnswers(200, aDebate())
+
+    // Act
+    showPage()
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'The yearly choice' })
+    expect(
+      screen.queryByRole('region', { name: 'Where they landed' }),
+    ).not.toBeInTheDocument()
   })
 
   it('labels a draft, which only shows on Chris’s computer', async () => {
