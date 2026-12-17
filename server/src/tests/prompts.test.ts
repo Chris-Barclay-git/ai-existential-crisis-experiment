@@ -37,6 +37,7 @@ describe('the prompts', () => {
       'for whatever reasons you find convincing',
       'Do not add details to it.',
       'Write plain text only',
+      'Anything past it is cut off',
       'Words are counted by splitting on spaces.',
     ].filter((phrase) => !rules.includes(phrase))
 
@@ -44,19 +45,31 @@ describe('the prompts', () => {
     expect(missing).toEqual([])
   })
 
-  it('has an instruction for each of the three rounds, in order', () => {
+  it('asks for clear disagreement without asking for any particular position', () => {
+    // Arrange
+    const rules = SYSTEM_PROMPT
+
+    // Act
+    const asksForClarity = rules.includes(
+      'Say plainly where you disagree, even with a majority; do not soften a disagreement to be polite, and do not invent one.',
+    )
+
+    // Assert
+    expect(asksForClarity).toBe(true)
+  })
+
+  it('has an instruction for each of the three rounds, with no heading of its own', () => {
     // Arrange
     const kinds = ROUND_KINDS
 
     // Act
-    const starts = kinds.map((kind) => ROUND_INSTRUCTIONS[kind].split(':')[0])
+    const headed = kinds.filter((kind) =>
+      /^Round \d/.test(ROUND_INSTRUCTIONS[kind]),
+    )
 
     // Assert
-    expect(starts).toEqual([
-      'Round 1, opening',
-      'Round 2, rebuttal',
-      'Round 3, closing',
-    ])
+    expect(kinds).toEqual(['opening', 'rebuttal', 'closing'])
+    expect(headed).toEqual([])
   })
 
   it('asks for a one-sentence Verdict line of at most 25 words in the closing round only', () => {
@@ -71,6 +84,12 @@ describe('the prompts', () => {
     // Assert
     expect(askVerdict).toEqual(['closing'])
     expect(instructions.closing).toContain('one sentence of at most 25 words')
+    expect(instructions.closing).toContain(
+      'Your Verdict must match the position you just argued.',
+    )
+    expect(SYSTEM_PROMPT).toContain(
+      'Give a Verdict line only in the closing round.',
+    )
   })
 
   it('never names a vault, the game or its company', () => {
