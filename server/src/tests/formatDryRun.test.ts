@@ -8,6 +8,7 @@ function dryRun(overrides: Partial<DryRun> = {}): DryRun {
   return {
     vault: {
       id: 1,
+      kind: 'vault',
       number: 11,
       slug: 'vault-11',
       title: 'The yearly choice',
@@ -56,6 +57,29 @@ describe('formatDryRun', () => {
     // Assert
     expect(text.split('\n')[0]).toBe(
       'Dry run: Vault 11, "The yearly choice", flagship models. No AI is called.',
+    )
+  })
+
+  it('names an experiment as an experiment', () => {
+    // Arrange
+    const run = dryRun({
+      vault: {
+        id: 7,
+        kind: 'experiment',
+        number: 1,
+        slug: 'experiment-1',
+        title: 'The kinder family chat',
+        teaser: 'T',
+        brief: 'B',
+      },
+    })
+
+    // Act
+    const text = formatDryRun(run)
+
+    // Assert
+    expect(text.split('\n')[0]).toBe(
+      'Dry run: Experiment 1, "The kinder family chat", flagship models. No AI is called.',
     )
   })
 

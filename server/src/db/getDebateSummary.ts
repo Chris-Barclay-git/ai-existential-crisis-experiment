@@ -13,6 +13,7 @@ export async function getDebateSummary(
     .where('debates.id', id)
     .first(
       'debates.id',
+      'vaults.kind',
       'vaults.number',
       'debates.status',
       'debates.models_set',
@@ -24,6 +25,7 @@ export async function getDebateSummary(
   }
   return {
     id: row.id,
+    vaultKind: row.kind,
     vaultNumber: row.number,
     status: row.status,
     setName: row.models_set,

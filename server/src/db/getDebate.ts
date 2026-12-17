@@ -42,6 +42,7 @@ export async function getDebate(
     .whereIn('debates.status', visibleStatuses(showDrafts))
     .first(
       'debates.*',
+      'vaults.kind as vault_kind',
       'vaults.number as vault_number',
       'vaults.slug as vault_slug',
       'vaults.title as vault_title',
@@ -136,6 +137,7 @@ export async function getDebate(
       costUsd: Number(debate.estimated_cost_usd),
     },
     vault: {
+      kind: debate.vault_kind,
       number: debate.vault_number,
       slug: debate.vault_slug,
       title: debate.vault_title,

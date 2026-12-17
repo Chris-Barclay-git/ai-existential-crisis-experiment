@@ -6,8 +6,9 @@ import { TEST_DATABASES } from './testDatabases'
 
 const TABLES = ['vaults', 'debates', 'participants', 'messages', 'spend_log']
 
-// How many migrations there are: one per table, then one that adds published_at.
-const MIGRATION_COUNT = TABLES.length + 1
+// How many migrations there are: one per table, then one that adds published_at and one
+// that adds vaults.kind.
+const MIGRATION_COUNT = TABLES.length + 2
 
 // Checks which of our five tables exist right now.
 async function existingTables(db: Knex) {
@@ -20,13 +21,16 @@ async function existingTables(db: Knex) {
   return found
 }
 
-// Says where the database stands: which tables exist, and whether debates.published_at does.
+// Says where the database stands: which tables exist, and whether debates.published_at
+// and vaults.kind do.
 async function schemaState(db: Knex) {
   const tables = await existingTables(db)
   const publishedAt =
     tables.includes('debates') &&
     (await db.schema.hasColumn('debates', 'published_at'))
-  return `${tables.length}${publishedAt ? '+published_at' : ''}`
+  const kind =
+    tables.includes('vaults') && (await db.schema.hasColumn('vaults', 'kind'))
+  return `${tables.length}${publishedAt ? '+published_at' : ''}${kind ? '+kind' : ''}`
 }
 
 // Adds a vault and a draft debate about it, the smallest valid rows to build on.
@@ -105,8 +109,24 @@ describe.each(TEST_DATABASES)('migrations on $name', ({ connect }) => {
     }
 
     // Assert
-    expect(seenGoingUp).toEqual(['1', '2', '3', '4', '5', '5+published_at'])
-    expect(seenGoingDown).toEqual(['5', '4', '3', '2', '1', '0'])
+    expect(seenGoingUp).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '5+published_at',
+      '5+published_at+kind',
+    ])
+    expect(seenGoingDown).toEqual([
+      '5+published_at',
+      '5',
+      '4',
+      '3',
+      '2',
+      '1',
+      '0',
+    ])
   })
 
   it('give a new debate no publish date, and keep one as a date', async () => {
@@ -129,7 +149,94 @@ describe.each(TEST_DATABASES)('migrations on $name', ({ connect }) => {
     )
   })
 
-  it('refuse two vaults with the same number', async () => {
+  it('make every vault already saved a vault, keeping its debates', async () => {
+    // Arrange
+    db = await connect()
+    for (let step = 0; step < MIGRATION_COUNT - 1; step++) {
+      await db.migrate.up({ migrationSource })
+    }
+    const { vaultId, debateId } = await addVaultAndDebate(db)
+
+    // Act
+    await db.migrate.up({ migrationSource })
+
+    // Assert
+    const vault = await db('vaults').where({ id: vaultId }).first()
+    const debate = await db('debates').where({ id: debateId }).first()
+    expect(vault.kind).toBe('vault')
+    expect(debate.vault_id).toBe(vaultId)
+  })
+
+  it('allow a vault and an experiment with the same number', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    await addVaultAndDebate(db)
+
+    // Act
+    await db('vaults').insert({
+      kind: 'experiment',
+      number: 11,
+      slug: 'experiment-11',
+      title: 'Test',
+      teaser: 'Test',
+      brief: 'Test',
+    })
+
+    // Assert
+    const kinds = await db('vaults').where({ number: 11 }).pluck('kind')
+    expect(kinds.sort()).toEqual(['experiment', 'vault'])
+  })
+
+  it('refuse a kind that is not vault or experiment', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+
+    // Act
+    const act = db('vaults').insert({
+      kind: 'game',
+      number: 1,
+      slug: 'game-1',
+      title: 'Test',
+      teaser: 'Test',
+      brief: 'Test',
+    })
+
+    // Assert
+    await expect(act).rejects.toThrow()
+  })
+
+  it('make numbers unique across all vaults again when rolled back one step', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    await addVaultAndDebate(db)
+    await db('vaults').insert({
+      kind: 'experiment',
+      number: 1,
+      slug: 'experiment-1',
+      title: 'Test',
+      teaser: 'Test',
+      brief: 'Test',
+    })
+
+    // Act
+    await db.migrate.down({ migrationSource })
+    const act = db('vaults').insert({
+      number: 11,
+      slug: 'another-slug',
+      title: 'Copy',
+      teaser: 'Copy',
+      brief: 'Copy',
+    })
+
+    // Assert
+    expect(await db('vaults').pluck('slug')).toEqual(['vault-11'])
+    await expect(act).rejects.toThrow()
+  })
+
+  it('refuse two vaults of the same kind with the same number', async () => {
     // Arrange
     db = await connect()
     await migrate(db)

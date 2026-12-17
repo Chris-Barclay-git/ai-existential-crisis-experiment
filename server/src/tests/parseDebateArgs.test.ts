@@ -13,6 +13,7 @@ describe('parseDebateArgs', () => {
     expect(parsed).toEqual({
       command: null,
       vault: 11,
+      vaultKind: 'vault',
       resume: null,
       setName: 'flagship',
       dryRun: false,
@@ -39,11 +40,43 @@ describe('parseDebateArgs', () => {
     expect(parsed).toEqual({
       command: null,
       vault: 95,
+      vaultKind: 'vault',
       resume: null,
       setName: 'dev',
       dryRun: true,
       maxCostUsd: 1.5,
     })
+  })
+
+  it('reads an experiment by its number', () => {
+    // Arrange
+    const args = ['--experiment', '1', '--dry-run']
+
+    // Act
+    const parsed = parseDebateArgs(args)
+
+    // Assert
+    expect(parsed).toMatchObject({
+      vault: 1,
+      vaultKind: 'experiment',
+      dryRun: true,
+    })
+  })
+
+  it('refuses a vault and an experiment together, or either twice', () => {
+    // Arrange
+    const mixes = [
+      ['--vault', '11', '--experiment', '1'],
+      ['--experiment', '1', '--experiment', '2'],
+    ]
+
+    // Act
+    const acts = mixes.map((args) => () => parseDebateArgs(args))
+
+    // Assert
+    for (const act of acts) {
+      expect(act).toThrow('Give one --vault or one --experiment')
+    }
   })
 
   it('refuses a run with no vault', () => {
@@ -54,7 +87,7 @@ describe('parseDebateArgs', () => {
     const act = () => parseDebateArgs(args)
 
     // Assert
-    expect(act).toThrow('Say which vault to debate')
+    expect(act).toThrow('Say which vault or experiment to debate')
   })
 
   it('refuses a vault that is not a number', () => {
@@ -118,6 +151,7 @@ describe('parseDebateArgs', () => {
     expect(parsed).toEqual({
       command: null,
       vault: null,
+      vaultKind: 'vault',
       resume: 7,
       setName: 'flagship',
       dryRun: false,

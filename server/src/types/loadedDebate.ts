@@ -1,5 +1,6 @@
 import type { BotKey, ModelSetName, Provider } from './models'
 import type { TranscriptEntry } from './transcriptEntry'
+import type { VaultKind } from './vaultKind'
 
 // One bot taking part in a debate, with the model it uses.
 export interface DebateParticipant {
@@ -20,6 +21,7 @@ export interface LoadedDebate {
   id: number
   status: 'running' | 'draft' | 'published'
   setName: ModelSetName
+  vaultKind: VaultKind
   vaultNumber: number
   brief: string
   systemPrompt: string

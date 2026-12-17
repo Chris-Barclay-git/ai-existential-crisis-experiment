@@ -28,6 +28,25 @@ describe.each(TEST_DATABASES)('getVaultByNumber on $name', ({ connect }) => {
     expect(vault?.id).toBeTypeOf('number')
   })
 
+  it('loads an experiment by its kind and number, not the vault of that number', async () => {
+    // Arrange
+    db = await connect()
+    await migrate(db)
+    await seedVaults(db)
+
+    // Act
+    const experiment = await getVaultByNumber(db, 1, 'experiment')
+    const vault = await getVaultByNumber(db, 1)
+
+    // Assert
+    expect(experiment).toMatchObject({
+      kind: 'experiment',
+      number: 1,
+      slug: 'experiment-1',
+    })
+    expect(vault).toBeNull()
+  })
+
   it('gives null for a vault that is not in the database', async () => {
     // Arrange
     db = await connect()

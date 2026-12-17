@@ -4,6 +4,7 @@ import type { DebateSummary } from '../types/debateSummary'
 
 const DEBATE: DebateSummary = {
   id: 3,
+  vaultKind: 'vault',
   vaultNumber: 11,
   status: 'published',
   setName: 'flagship',
@@ -48,5 +49,20 @@ describe('formatPublishResult', () => {
     // Assert
     expect(line).toContain('is a draft again.')
     expect(line).toContain('purge the CDN cache')
+  })
+
+  it('names an experiment as an experiment, not a vault', () => {
+    // Arrange
+    const debate: DebateSummary = {
+      ...DEBATE,
+      vaultKind: 'experiment',
+      vaultNumber: 1,
+    }
+
+    // Act
+    const line = formatPublishResult('publish', debate)
+
+    // Assert
+    expect(line).toContain('Debate 3 (Experiment 1, flagship models')
   })
 })

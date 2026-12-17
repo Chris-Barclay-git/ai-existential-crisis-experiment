@@ -9,6 +9,7 @@ import { orchestrate } from '../runner/orchestrate'
 import type { BotKey } from '../types/models'
 import type { LoadedDebate } from '../types/loadedDebate'
 import type { ReplyFunction, TurnReply, TurnRequest } from '../types/turn'
+import type { VaultKind } from '../types/vaultKind'
 
 // Sets up the database with the vaults and one new dev debate on the given vault, and
 // returns the debate as loaded. Safe to call again on the same database for a second
@@ -67,18 +68,19 @@ export function words(count: number, word = 'word'): string {
   return Array.from({ length: count }, () => word).join(' ')
 }
 
-// Sets up the database and adds a debate on a vault (11 unless given) already in the
-// given state, for the publishing and site tests. Returns its id.
+// Sets up the database and adds a debate on a vault (11 unless given), or on an
+// experiment, already in the given state, for the publishing and site tests. Returns its id.
 export async function addDebateIn(
   db: Knex,
   setName: 'flagship' | 'dev',
   status: 'running' | 'draft' | 'published',
   featured = false,
   vaultNumber = 11,
+  kind: VaultKind = 'vault',
 ): Promise<number> {
   await migrate(db)
   await seedVaults(db)
-  const vault = (await getVaultByNumber(db, vaultNumber))!
+  const vault = (await getVaultByNumber(db, vaultNumber, kind))!
   const id = await createDebate(db, {
     vaultId: vault.id,
     setName,

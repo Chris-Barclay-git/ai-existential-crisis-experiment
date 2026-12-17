@@ -39,7 +39,12 @@ describe.each(TEST_DATABASES)('getResults on $name', ({ connect }) => {
       {
         debateId: id,
         featured: false,
-        vault: { number: 11, slug: 'vault-11', title: expect.any(String) },
+        vault: {
+          kind: 'vault',
+          number: 11,
+          slug: 'vault-11',
+          title: expect.any(String),
+        },
         verdicts: [
           { bot: 'claude', verdict: 'Claude has decided.' },
           { bot: 'gpt', verdict: 'It is unjustifiable.' },

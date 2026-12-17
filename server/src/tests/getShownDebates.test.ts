@@ -39,11 +39,36 @@ describe.each(TEST_DATABASES)('getShownDebates on $name', ({ connect }) => {
       debateId: vault11,
       featured: false,
       vault: {
+        kind: 'vault',
         number: 11,
         slug: 'vault-11',
         title: expect.any(String),
         teaser: expect.any(String),
       },
+    })
+  })
+
+  it('lists the experiments after the vaults, apart from vaults of the same number', async () => {
+    // Arrange
+    db = await connect()
+    const experiment1 = await addDebateIn(
+      db,
+      'flagship',
+      'published',
+      false,
+      1,
+      'experiment',
+    )
+    const vault95 = await addDebateIn(db, 'flagship', 'published', false, 95)
+
+    // Act
+    const shown = await getShownDebates(db)
+
+    // Assert
+    expect(shown.map((d) => d.debateId)).toEqual([vault95, experiment1])
+    expect(shown[1].vault).toMatchObject({
+      kind: 'experiment',
+      slug: 'experiment-1',
     })
   })
 

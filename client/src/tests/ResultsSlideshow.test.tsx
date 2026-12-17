@@ -10,7 +10,12 @@ function aSlide(number: number): ResultSlide {
   return {
     debateId: number,
     featured: false,
-    vault: { number, slug: `vault-${number}`, title: `Vault ${number} title` },
+    vault: {
+      kind: 'vault',
+      number,
+      slug: `vault-${number}`,
+      title: `Vault ${number} title`,
+    },
     verdicts: [{ bot: 'claude', verdict: `Verdict on ${number}.` }],
   }
 }

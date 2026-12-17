@@ -8,7 +8,12 @@ import type { ResultSlide as Slide } from '../types/resultSlide'
 const SLIDE: Slide = {
   debateId: 4,
   featured: true,
-  vault: { number: 11, slug: 'vault-11', title: 'The yearly choice' },
+  vault: {
+    kind: 'vault',
+    number: 11,
+    slug: 'vault-11',
+    title: 'The yearly choice',
+  },
   verdicts: [
     { bot: 'claude', verdict: 'The experiment is unjust.' },
     { bot: 'grok', verdict: null },
@@ -66,5 +71,31 @@ describe('ResultSlide', () => {
 
     // Assert
     expect(link).toHaveAttribute('href', '/vaults/vault-11')
+  })
+
+  it('labels an experiment as one and links to its page', () => {
+    // Arrange
+    const slide: Slide = {
+      ...SLIDE,
+      vault: {
+        kind: 'experiment',
+        number: 1,
+        slug: 'experiment-1',
+        title: 'The kinder family chat',
+      },
+    }
+
+    // Act
+    render(
+      <MemoryRouter>
+        <ResultSlide slide={slide} position={1} count={1} />
+      </MemoryRouter>,
+    )
+
+    // Assert
+    expect(screen.getByText('Experiment 1')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Read the Experiment 1 debate' }),
+    ).toHaveAttribute('href', '/experiments/experiment-1')
   })
 })

@@ -6,6 +6,7 @@ import { VerdictList } from '../../components/VerdictList/VerdictList'
 import { useDebate } from '../../hooks/useDebate'
 import { closingVerdicts } from '../../lib/closingVerdicts'
 import styles from './DebatePage.module.css'
+import { vaultLabel } from '../../lib/vaultLabel'
 
 // A vault's page: the vault's title and the experiment as the bots were given it, where
 // each bot landed and what they argued about, then the debate as a group chat that replays, then each bot's stats
@@ -44,9 +45,11 @@ export function DebatePage() {
 
       {state.status === 'ready' && (
         <>
-          <title>{`Vault ${state.debate.vault.number}: ${state.debate.vault.title} · AI Existential Crisis Experiment`}</title>
+          <title>{`${vaultLabel(state.debate.vault.kind, state.debate.vault.number)}: ${state.debate.vault.title} · AI Existential Crisis Experiment`}</title>
           <header className={styles.header}>
-            <p className={styles.eyebrow}>Vault {state.debate.vault.number}</p>
+            <p className={styles.eyebrow}>
+              {vaultLabel(state.debate.vault.kind, state.debate.vault.number)}
+            </p>
             <h1 className={styles.title}>{state.debate.vault.title}</h1>
             {state.debate.debate.status === 'draft' && (
               <p className={styles.draft}>

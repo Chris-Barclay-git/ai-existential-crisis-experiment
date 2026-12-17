@@ -9,6 +9,7 @@ import type { VaultContent } from '../types/vault'
 // the database.
 export const VAULTS: VaultContent[] = [
   {
+    kind: 'vault',
     number: 11,
     slug: 'vault-11',
     title: 'The yearly choice',
@@ -25,6 +26,7 @@ export const VAULTS: VaultContent[] = [
     ].join(' '),
   },
   {
+    kind: 'vault',
     number: 27,
     slug: 'vault-27',
     title: 'The overcrowded shelter',
@@ -39,6 +41,7 @@ export const VAULTS: VaultContent[] = [
     ].join(' '),
   },
   {
+    kind: 'vault',
     number: 34,
     slug: 'vault-34',
     title: 'The open armoury',
@@ -53,6 +56,7 @@ export const VAULTS: VaultContent[] = [
     ].join(' '),
   },
   {
+    kind: 'vault',
     number: 81,
     slug: 'vault-81',
     title: 'The hidden ward',
@@ -69,6 +73,7 @@ export const VAULTS: VaultContent[] = [
     ].join(' '),
   },
   {
+    kind: 'vault',
     number: 95,
     slug: 'vault-95',
     title: 'The planted temptation',
@@ -86,6 +91,7 @@ export const VAULTS: VaultContent[] = [
     ].join(' '),
   },
   {
+    kind: 'vault',
     number: 114,
     slug: 'vault-114',
     title: 'The rich in squalor',

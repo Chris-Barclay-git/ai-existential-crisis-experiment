@@ -5,7 +5,7 @@ import type { ResultSlide } from '../types/resultSlide'
 import { getShownDebates } from './getShownDebates'
 
 // The home page slideshow: one slide per vault, the featured debate's first and the rest
-// in vault number order, each with every bot's closing verdict in the usual bot order. A
+// in the order getShownDebates gives (vaults, then experiments, each by number), each with every bot's closing verdict in the usual bot order. A
 // bot that gave no verdict, or did not reply, has null. Empty until something is published.
 export async function getResults(
   db: Knex,
@@ -39,6 +39,7 @@ export async function getResults(
     debateId: debate.debateId,
     featured: debate.featured,
     vault: {
+      kind: debate.vault.kind,
       number: debate.vault.number,
       slug: debate.vault.slug,
       title: debate.vault.title,

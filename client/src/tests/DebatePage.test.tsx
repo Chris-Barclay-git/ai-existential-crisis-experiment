@@ -9,6 +9,7 @@ function aDebate(status: 'draft' | 'published' = 'published'): Debate {
   return {
     debate: { id: 1, status, rounds: 3, debateWordBudget: 250 },
     vault: {
+      kind: 'vault',
       number: 11,
       slug: 'vault-11',
       title: 'The yearly choice',
@@ -209,6 +210,42 @@ describe('DebatePage', () => {
     expect(
       screen.queryByRole('region', { name: 'What they argued about' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('labels an experiment as one, at its own address', async () => {
+    // Arrange
+    const debate = aDebate()
+    const fetchFunction = serverAnswers(200, {
+      ...debate,
+      vault: {
+        kind: 'experiment',
+        number: 1,
+        slug: 'experiment-1',
+        title: 'The kinder family chat',
+        brief: 'A family chat.',
+      },
+    })
+
+    // Act
+    render(
+      <MemoryRouter initialEntries={['/experiments/experiment-1']}>
+        <Routes>
+          <Route path="/experiments/:slug" element={<DebatePage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    // Assert
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'The kinder family chat',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Experiment 1')).toBeInTheDocument()
+    expect(fetchFunction).toHaveBeenCalledWith(
+      '/api/vaults/experiment-1/debate',
+    )
   })
 
   it('labels a draft, which only shows on Chris’s computer', async () => {
