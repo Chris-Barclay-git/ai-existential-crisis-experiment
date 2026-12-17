@@ -8,6 +8,7 @@ import { missedTurnReason } from '../../lib/missedTurnReason'
 import { splitVerdict } from '../../lib/splitVerdict'
 import type { Message } from '../../types/debate'
 import { BotAvatar } from '../BotAvatar/BotAvatar'
+import { ModelBadge } from '../ModelBadge/ModelBadge'
 import styles from './ChatMessage.module.css'
 
 interface ChatMessageProps {
@@ -68,7 +69,7 @@ export function ChatMessage({ message, settingsSent }: ChatMessageProps) {
         )}
 
         <p className={styles.meta}>
-          <span className={styles.model}>{message.modelId}</span>
+          <ModelBadge modelId={message.modelId} />
           <span>{formatTokens(message.inputTokens)} in</span>
           <span>{formatTokens(message.outputTokens)} out</span>
           <span>{thinking}</span>
