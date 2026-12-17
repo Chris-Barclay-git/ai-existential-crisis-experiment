@@ -6,7 +6,6 @@ import { createApp } from './app'
 import { createConnection } from './db/connection'
 import { getDebate } from './db/getDebate'
 import { getPrompts } from './db/getPrompts'
-import { getResults } from './db/getResults'
 import { getVaultDebate } from './db/getVaultDebate'
 import { getVaults } from './db/getVaults'
 import { withDatabase } from './lib/withDatabase'
@@ -21,7 +20,6 @@ const showDrafts = process.env.SHOW_DRAFTS === 'true'
 
 export const app = createApp(
   withDatabase(db, (database) => getVaults(database, showDrafts)),
-  withDatabase(db, (database) => getResults(database, showDrafts)),
   (id) => withDatabase(db, (database) => getDebate(database, id, showDrafts))(),
   (id) =>
     withDatabase(db, (database) => getPrompts(database, id, showDrafts))(),

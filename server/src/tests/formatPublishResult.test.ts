@@ -26,7 +26,7 @@ describe('formatPublishResult', () => {
     )
   })
 
-  it('says a featured debate comes first in the slideshow', () => {
+  it('says a featured debate is the one its page shows', () => {
     // Arrange
     const debate = { ...DEBATE, featured: true }
 
@@ -35,7 +35,7 @@ describe('formatPublishResult', () => {
 
     // Assert
     expect(line).toContain(
-      'is featured, so it comes first in the home page slideshow.',
+      'is featured, so its page shows it ahead of any newer debate.',
     )
   })
 

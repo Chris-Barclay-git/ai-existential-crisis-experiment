@@ -26,7 +26,7 @@ describe('index.html', () => {
 
     // Assert
     expect(description).toMatch(
-      /^Four AI models, Claude, GPT, Gemini and Grok, debate/,
+      /^A debate arena for today's leading AI chatbots: Claude, GPT, Gemini and Grok/,
     )
   })
 
@@ -45,7 +45,9 @@ describe('index.html', () => {
 
     // Assert
     expect(title).toBe('AI Existential Crisis Experiment')
-    expect(description).toMatch(/^Four AI models debate/)
+    expect(description).toMatch(
+      /^A debate arena for today's leading AI chatbots/,
+    )
     expect(url).toBe(`${SITE}/`)
     expect(image).toBe(`${SITE}/og-image.png`)
     expect(card).toBe('summary_large_image')

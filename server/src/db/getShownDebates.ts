@@ -18,8 +18,8 @@ interface CandidateRow {
   teaser: string
 }
 
-// Picks the one debate each vault shows on the site, so the vault list, the slideshow and
-// the debate page always agree: the vault's featured debate if it has one, or else its
+// Picks the one debate each vault shows on the site, so the vault list and the debate
+// page always agree: the vault's featured debate if it has one, or else its
 // newest published one. Running debates are never shown. With showDrafts (SHOW_DRAFTS=true
 // on Chris's computer only) drafts count too, dev ones included, dated by when they
 // finished. Vaults with nothing to show are left out. Sorted with the vaults first, then

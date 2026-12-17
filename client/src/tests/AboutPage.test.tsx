@@ -14,7 +14,7 @@ describe('AboutPage', () => {
 
     // Assert
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'About this experiment',
+      'About this project',
     )
     expect(headings).toEqual([
       'How a debate runs',
@@ -39,7 +39,7 @@ describe('AboutPage', () => {
     expect(text).toContain('US$4.50')
   })
 
-  it('explains the experimental debates are scenarios outside the vaults', () => {
+  it('says it is a debate arena, with the vaults and our own experiments as topics', () => {
     // Arrange
     render(<AboutPage />)
 
@@ -48,11 +48,13 @@ describe('AboutPage', () => {
 
     // Assert
     expect(text).toContain(
-      'The experimental debates are scenarios I wrote myself, outside the vaults.',
+      "This is a debate arena for today's leading AI chatbots.",
     )
     expect(text).toContain(
-      'The slideshow on the home page shows my summary of what they argued about.',
+      'The experimental debates are scenarios I wrote myself, outside the vaults,',
     )
+    expect(text).toContain('along with my summary of what they argued about.')
+    expect(text).not.toContain('slideshow')
   })
 
   it("links to the project's code on GitHub", () => {

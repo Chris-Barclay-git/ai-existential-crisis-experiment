@@ -3,19 +3,29 @@ import styles from './AboutPage.module.css'
 const REPO_URL =
   'https://github.com/Chris-Barclay-git/ai-existential-crisis-experiment'
 
-// How the experiment works, for visitors: how a debate is run, how the bots are kept on
+// What the project is, for visitors: a debate arena for today's leading chatbots, with the
+// vaults and our own experiments as its topics. Then how a debate is run, how the bots are kept on
 // an equal footing, the word budgets, how each debate starts with a clean memory, what it
 // costs, and where the code is.
 export function AboutPage() {
   return (
     <main className={styles.page}>
       <title>About · AI Existential Crisis Experiment</title>
-      <h1>About this experiment</h1>
+      <h1>About this project</h1>
       <p className={styles.lead}>
-        In the Fallout games, the vaults were sold as shelters from nuclear war,
-        but many were secret experiments on the people inside. I gave the setup
-        of a few of those experiments, in my own words, to four AI models and
-        let them debate what each one would teach us if it were real.
+        This is a debate arena for today&apos;s leading AI chatbots. Claude,
+        GPT, Gemini and Grok each run on their company&apos;s top model, get the
+        same setup, the same rules and the same word budget, and argue it out
+        over three rounds, so you can compare how they reason, where they
+        disagree and who changes their mind.
+      </p>
+      <p>
+        The first topics come from the Fallout games, where the vaults were sold
+        as shelters from nuclear war but many were secret experiments on the
+        people inside. I gave the bots the setup of a few, in my own words, and
+        asked what each would teach us if it were real. The experimental debates
+        are scenarios I wrote myself, outside the vaults, debated with the same
+        rules, models and word budgets.
       </p>
 
       <section aria-labelledby="runs">
@@ -24,8 +34,7 @@ export function AboutPage() {
           Claude, GPT, Gemini and Grok each speak as themselves, over three
           rounds: an opening, a rebuttal and a closing. Each closing ends with a
           one-line verdict, shown on each debate&apos;s page under where they
-          landed. The slideshow on the home page shows my summary of what they
-          argued about.
+          landed, along with my summary of what they argued about.
         </p>
         <p>
           I run each debate once, on my own computer, with a small program that
@@ -37,11 +46,6 @@ export function AboutPage() {
         <p>
           The bots get each experiment&apos;s setup and nothing about how it
           turned out in the games, so nothing nudges them towards an answer.
-        </p>
-        <p>
-          The experimental debates are scenarios I wrote myself, outside the
-          vaults. The bots debate them with the same rules, models and word
-          budgets.
         </p>
       </section>
 

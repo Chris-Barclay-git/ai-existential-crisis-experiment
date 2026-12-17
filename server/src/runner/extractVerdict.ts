@@ -11,8 +11,8 @@ const VERDICT_LINE = /^\s*[*_]*\s*verdict\s*[*_]*\s*:\s*(.*)$/i
 // Bold or italic marks left around the verdict itself, as in "**An indefensible trap.**".
 const EMPHASIS_MARKS = /^[*_\s]+|[*_\s]+$/g
 
-// Takes the verdict line off the end of a closing reply, so the home page slideshow can
-// show it on its own. Bots are told to end with a line starting "Verdict:", but they write
+// Takes the verdict line off the end of a closing reply, so the debate page can show it
+// on its own. Bots are told to end with a line starting "Verdict:", but they write
 // it in different ways, so any capitals and bold marks are accepted, and the last such line
 // wins. The verdict is cut to 25 words. A reply with no verdict, or a "Verdict:" with
 // nothing after it, gives a verdict of null, which the site shows as "No verdict".
