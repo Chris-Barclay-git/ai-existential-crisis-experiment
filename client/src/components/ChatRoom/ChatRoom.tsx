@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { BOTS } from '../../data/bots'
 import { ROUND_KINDS } from '../../data/rounds'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useReplay } from '../../hooks/useReplay'
 import { announceMessage } from '../../lib/announceMessage'
+import { wordsUsedSoFar } from '../../lib/wordsUsedSoFar'
 import type { Message, Participant } from '../../types/debate'
+import { BotAvatar } from '../BotAvatar/BotAvatar'
+import { BotUsageBar } from '../BotUsageBar/BotUsageBar'
 import { ChatMessage } from '../ChatMessage/ChatMessage'
+import { ModelBadge } from '../ModelBadge/ModelBadge'
 import { ReplayControls } from '../ReplayControls/ReplayControls'
 import { RoundDivider } from '../RoundDivider/RoundDivider'
 import { TypingIndicator } from '../TypingIndicator/TypingIndicator'
@@ -13,13 +18,20 @@ import styles from './ChatRoom.module.css'
 interface ChatRoomProps {
   messages: Message[]
   participants: Participant[]
+  wordBudget: number // words each bot may use across the whole debate
 }
 
-// The debate as a group chat that replays one message at a time: a heading before each
-// round, a typing indicator before each message, and the replay buttons kept at the
-// bottom of the screen. Each new message is read out to screen readers as it appears.
-// When the visitor prefers reduced motion, everything is shown at once with no buttons.
-export function ChatRoom({ messages, participants }: ChatRoomProps) {
+// The debate as a group chat that replays one message at a time: who is in the chat,
+// with each bot's model and a bar of the words it has used so far, then a heading before
+// each round, a typing indicator before each message, and the replay buttons kept at the
+// bottom of the screen. The bars fill as the replay plays, and each new message is read
+// out to screen readers as it appears. When the visitor prefers reduced motion,
+// everything is shown at once with no buttons.
+export function ChatRoom({
+  messages,
+  participants,
+  wordBudget,
+}: ChatRoomProps) {
   const reducedMotion = usePrefersReducedMotion()
   const [state, send] = useReplay(messages, reducedMotion)
   const [announcement, setAnnouncement] = useState('')
@@ -45,6 +57,26 @@ export function ChatRoom({ messages, participants }: ChatRoomProps) {
 
   return (
     <section className={styles.room} aria-label="The debate">
+      <h2 className={styles.heading}>In this chat</h2>
+      <ul className={styles.members}>
+        {participants.map((participant) => (
+          <li key={participant.bot} className={styles.member}>
+            <BotAvatar bot={participant.bot} />
+            <div className={styles.memberBody}>
+              <p className={styles.memberName}>
+                <span>{BOTS[participant.bot].name}</span>
+                <ModelBadge modelId={participant.modelId} />
+              </p>
+              <BotUsageBar
+                bot={participant.bot}
+                used={wordsUsedSoFar(visible, participant.bot, wordBudget)}
+                budget={wordBudget}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+
       {visible.map((message, index) => {
         const newRound =
           index === 0 || visible[index - 1].round !== message.round

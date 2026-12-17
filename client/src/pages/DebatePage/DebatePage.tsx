@@ -1,11 +1,12 @@
 import { Link, useParams } from 'react-router'
+import { BotStats } from '../../components/BotStats/BotStats'
 import { ChatRoom } from '../../components/ChatRoom/ChatRoom'
 import { useDebate } from '../../hooks/useDebate'
 import styles from './DebatePage.module.css'
 
 // A vault's page: the vault's title and the experiment as the bots were given it, then the
-// debate as a group chat that replays. Drafts only reach this page on Chris's computer, so
-// one is labelled as a draft.
+// debate as a group chat that replays, then each bot's stats behind the scenes. Drafts
+// only reach this page on Chris's computer, so one is labelled as a draft.
 export function DebatePage() {
   const { slug = '' } = useParams()
   const state = useDebate(slug)
@@ -47,7 +48,25 @@ export function DebatePage() {
           <ChatRoom
             messages={state.debate.messages}
             participants={state.debate.participants}
+            wordBudget={state.debate.debate.debateWordBudget}
           />
+
+          <section className={styles.stats} aria-labelledby="stats-heading">
+            <h2 id="stats-heading">Behind the scenes</h2>
+            <p className={styles.statsIntro}>
+              Every bot was sent the same prompts and word budget, and the same
+              settings wherever its company allows them. Here is exactly what
+              each one ran on, what it used and what it cost.
+            </p>
+            {state.debate.participants.map((participant) => (
+              <BotStats
+                key={participant.bot}
+                participant={participant}
+                debateId={state.debate.debate.id}
+                wordBudget={state.debate.debate.debateWordBudget}
+              />
+            ))}
+          </section>
         </>
       )}
     </main>

@@ -31,8 +31,15 @@ const MESSAGES = [
   aMessage(3, 'gemini', 2),
 ]
 
+// The three bots in this chat. Only Claude has settings recorded.
 const PARTICIPANTS = [
-  { bot: 'claude', settingsSent: { max_tokens: 4000 } },
+  {
+    bot: 'claude',
+    modelId: 'claude-model',
+    settingsSent: { max_tokens: 4000 },
+  },
+  { bot: 'gpt', modelId: 'gpt-model', settingsSent: {} },
+  { bot: 'gemini', modelId: 'gemini-model', settingsSent: {} },
 ] as unknown as Participant[]
 
 // Sets whether the pretend browser asks for reduced motion.
@@ -66,7 +73,13 @@ describe('ChatRoom', () => {
   // Draws the chat room. Buttons are pressed with fireEvent, which needs no timers, since
   // the clock is fake in these tests.
   function setup() {
-    render(<ChatRoom messages={MESSAGES} participants={PARTICIPANTS} />)
+    render(
+      <ChatRoom
+        messages={MESSAGES}
+        participants={PARTICIPANTS}
+        wordBudget={250}
+      />,
+    )
   }
 
   // Presses the button with this name.
@@ -151,7 +164,7 @@ describe('ChatRoom', () => {
     expect(screen.getAllByRole('article')).toHaveLength(3)
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
-    ).toEqual(['Round 1: Opening', 'Round 2: Rebuttal'])
+    ).toEqual(['In this chat', 'Round 1: Opening', 'Round 2: Rebuttal'])
     expect(screen.getByText('Showing all 3 messages.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Replay' })).toBeInTheDocument()
     expect(
@@ -189,6 +202,59 @@ describe('ChatRoom', () => {
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
   })
 
+  // Each bot's words used so far, as its usage bar reads it.
+  function wordsUsed() {
+    return screen
+      .getAllByRole('progressbar')
+      .map((bar) => [
+        bar.getAttribute('aria-label'),
+        bar.getAttribute('aria-valuenow'),
+      ])
+  }
+
+  it('lists who is in the chat, each with its model and an empty word bar', () => {
+    // Arrange
+    setup()
+
+    // Act
+    const members = screen.getAllByRole('listitem')
+
+    // Assert
+    expect(members.map((member) => member.textContent)).toEqual([
+      'ClClaudeclaude-model0 of 250 words',
+      'GPGPTgpt-model0 of 250 words',
+      'GeGeminigemini-model0 of 250 words',
+    ])
+    expect(wordsUsed()).toEqual([
+      ["Claude's words", '0'],
+      ["GPT's words", '0'],
+      ["Gemini's words", '0'],
+    ])
+  })
+
+  it("fills a bot's word bar as its message plays, and the rest on Show all", () => {
+    // Arrange
+    setup()
+
+    // Act
+    press('Play the debate')
+    wait(300 + 900)
+    const afterFirst = wordsUsed()
+    press('Show all')
+
+    // Assert
+    expect(afterFirst).toEqual([
+      ["Claude's words", '10'],
+      ["GPT's words", '0'],
+      ["Gemini's words", '0'],
+    ])
+    expect(wordsUsed()).toEqual([
+      ["Claude's words", '10'],
+      ["GPT's words", '10'],
+      ["Gemini's words", '10'],
+    ])
+  })
+
   it('passes each bot its settings sent', () => {
     // Arrange
     setup()
@@ -205,10 +271,17 @@ describe('ChatRoom', () => {
     prefersReducedMotion(true)
 
     // Act
-    render(<ChatRoom messages={MESSAGES} participants={PARTICIPANTS} />)
+    render(
+      <ChatRoom
+        messages={MESSAGES}
+        participants={PARTICIPANTS}
+        wordBudget={250}
+      />,
+    )
 
     // Assert
     expect(screen.getAllByRole('article')).toHaveLength(3)
+    expect(wordsUsed().map(([, used]) => used)).toEqual(['10', '10', '10'])
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByTestId('typing')).not.toBeInTheDocument()
   })

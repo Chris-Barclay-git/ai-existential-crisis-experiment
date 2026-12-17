@@ -2,6 +2,39 @@
   position: relative;
 }
 
+.heading {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.members {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 var(--space);
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.memberBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.memberName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin: 0 0 0.2rem;
+  font-weight: 600;
+}
+
 .hint {
   margin: var(--space) 0;
   color: var(--muted);

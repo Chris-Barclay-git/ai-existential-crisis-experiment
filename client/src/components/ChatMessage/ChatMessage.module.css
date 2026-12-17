@@ -76,11 +76,6 @@
   font-size: 0.78rem;
 }
 
-.model {
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  overflow-wrap: anywhere;
-}
-
 .settings {
   margin-top: 0.3rem;
   color: var(--muted);

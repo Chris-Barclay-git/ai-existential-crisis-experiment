@@ -53,3 +53,19 @@
 .brief p {
   margin: 0;
 }
+
+.stats {
+  display: grid;
+  gap: var(--space);
+  margin-top: calc(var(--space) * 2);
+}
+
+.stats h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.statsIntro {
+  margin: 0;
+  color: var(--muted);
+}
