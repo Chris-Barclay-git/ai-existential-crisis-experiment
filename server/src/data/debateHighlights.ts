@@ -181,4 +181,20 @@ export const DEBATE_HIGHLIGHTS: Record<number, DebateHighlight[]> = {
       text: "All four agreed the universe hands out no purpose. Claude and Gemini argued that meaning still isn't arbitrary. Claude said it is discovered through living, because some things reward care far better than others. Gemini said the felt difference between suffering and joy is objectively real.",
     },
   ],
+
+  // Question 2, Portfolio projects that stand out
+  13: [
+    {
+      title: 'Which projects?',
+      text: "All four said to build one small tool for someone real, tied to messy real-world constraints, rather than another to-do app or clone. GPT's example was rescheduling rained-out games for a local sports league. Grok's were a parking-permit tracker for your building and a shift-swap bot for your old job. Gemini suggested taming a city's broken PDF transit schedules or running inventory for a family friend's bakery, and Claude a tool for a relative's shop or a club.",
+    },
+    {
+      title: 'Write-up or demo?',
+      text: "GPT said AI can invent a convincing story about tradeoffs, so reviewers should test the tool on a hard case instead, and Gemini agreed. Grok replied that reviewers often skip demos, and that only raw evidence an AI can't make up consistently counts, such as the real PDF that broke or the organiser's actual error screenshot. Gemini switched sides, and GPT came round to putting a screenshot of the hard case in the README.",
+    },
+    {
+      title: 'Textbook projects and open source',
+      text: "Claude also suggested reimplementing something small, like a parser, plus one merged open-source contribution. Gemini pointed out that textbook projects are exactly what models generate best, and Claude dropped that idea. Claude, Gemini and Grok kept the merged contribution, because a maintainer's review comments are someone else's judgment on public record. GPT said not every junior needs one.",
+    },
+  ],
 }

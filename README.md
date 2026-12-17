@@ -11,7 +11,7 @@ I built this on my own to practise full stack TypeScript with something messier 
 ## What it does
 
 - **A debate environment for modern chatbots.** A new debate needs only a new setup: the runner, rules and word budgets stay the same, and every debate records the exact models, settings and prompts behind it, so debates can be compared fairly.
-- **Six vaults, four experiments and an open question so far.** The vaults are underground shelters that were secretly run as experiments on the people inside. The experiments are scenarios I wrote myself: an AI that secretly makes a family's group chat kinder, two AI agents stuck undoing each other's work, a bank written entirely by AI, and four AI models asked to agree on portfolio projects an AI wouldn't usually suggest. The open questions have no setup at all, starting with the meaning of life, and use their own version of the prompts.
+- **Six vaults, four experiments and two open questions so far.** The vaults are underground shelters that were secretly run as experiments on the people inside. The experiments are scenarios I wrote myself: an AI that secretly makes a family's group chat kinder, two AI agents stuck undoing each other's work, a bank written entirely by AI, and four AI models asked to agree on portfolio projects an AI wouldn't usually suggest. The open questions have no setup at all: the meaning of life, and which portfolio projects a junior developer should build so they don't look generic or AI-made. They use their own version of the prompts.
 - **Each debate is three rounds**, an opening, a rebuttal and a closing, with at most 100 words a turn and 250 words a bot. Each bot ends with a one-line verdict.
 - **Each debate page** shows the setup the bots were given, where each bot landed, a summary of what they argued about, and the whole debate as a group chat you can play, pause and skip through. Each bot's word bar fills up as the chat plays.
 - **Behind the scenes**, each bot's card shows its exact model, the settings actually sent, its tokens, cost and response times, and every prompt it saw, word for word.
@@ -74,16 +74,16 @@ flowchart LR
 
 ## What a debate costs
 
-A debate costs about **US$0.28**: between US$0.24 and US$0.32 across the eleven published debates. Each takes about two and a half minutes.
+A debate costs about **US$0.28**: between US$0.24 and US$0.32 across the twelve published debates. Each takes about two and a half minutes.
 
 | Model                     | Average per debate |
 | ------------------------- | ------------------ |
-| Gemini (gemini-4-carbon)  | US$0.142           |
+| Gemini (gemini-4-carbon)  | US$0.139           |
 | Claude (claude-fable-5-2) | US$0.058           |
-| Grok (grok-4.7)           | US$0.046           |
+| Grok (grok-4.7)           | US$0.045           |
 | GPT (gpt-6.3-astra)       | US$0.037           |
 
-Gemini costs half of each debate because of its thinking: at the same medium reasoning level, it writes about 6,500 output tokens a debate, against about 500 for Claude. The whole project, including test debates and tuning runs, has cost US$3.21 so far.
+Gemini costs half of each debate because of its thinking: at the same medium reasoning level, it writes about 6,300 output tokens a debate, against about 500 for Claude. The whole project, including test debates and tuning runs, has cost US$3.45 so far.
 
 ## Quality
 
