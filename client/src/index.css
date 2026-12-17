@@ -1,0 +1,53 @@
+/* The whole look of the site lives here as named colours and sizes: a clean, bright group
+   chat that follows the visitor's light or dark setting. Change a value once and it changes
+   everywhere. Each bot's own colour is in data/bots.ts. */
+:root {
+  --page: #ffffff;
+  --surface: #f3f4f6; /* chat bubbles and panels */
+  --surface-strong: #e5e7eb;
+  --text: #111827;
+  --muted: #4b5563; /* small print, such as tokens and cost */
+  --border: #d1d5db;
+  --verdict: #fff7ed;
+  --focus: #2563eb;
+
+  --radius: 1rem;
+  --space: 1rem;
+
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--page);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0f1115;
+    --surface: #1c1f26;
+    --surface-strong: #2a2f39;
+    --text: #f3f4f6;
+    --muted: #a1a7b3;
+    --border: #374151;
+    --verdict: #2b2116;
+    --focus: #93c5fd;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
