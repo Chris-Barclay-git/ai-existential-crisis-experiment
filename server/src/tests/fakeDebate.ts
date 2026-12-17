@@ -1,10 +1,12 @@
 import type { Knex } from 'knex'
-import { MODEL_SETS } from '../data/models'
+import { BOT_KEYS, BOT_NAMES, MODEL_SETS } from '../data/models'
 import { createDebate } from '../db/createDebate'
 import { getVaultByNumber } from '../db/getVaultByNumber'
 import { loadDebate } from '../db/loadDebate'
 import { migrate } from '../db/migrate'
 import { seedVaults } from '../db/seeds/seedVaults'
+import { orchestrate } from '../runner/orchestrate'
+import type { BotKey } from '../types/models'
 import type { LoadedDebate } from '../types/loadedDebate'
 import type { ReplyFunction, TurnReply, TurnRequest } from '../types/turn'
 
@@ -65,17 +67,18 @@ export function words(count: number, word = 'word'): string {
   return Array.from({ length: count }, () => word).join(' ')
 }
 
-// Sets up the database and adds a debate on Vault 11 already in the given state, for the
-// publishing tests. Returns its id.
+// Sets up the database and adds a debate on a vault (11 unless given) already in the
+// given state, for the publishing and site tests. Returns its id.
 export async function addDebateIn(
   db: Knex,
   setName: 'flagship' | 'dev',
   status: 'running' | 'draft' | 'published',
   featured = false,
+  vaultNumber = 11,
 ): Promise<number> {
   await migrate(db)
   await seedVaults(db)
-  const vault = (await getVaultByNumber(db, 11))!
+  const vault = (await getVaultByNumber(db, vaultNumber))!
   const id = await createDebate(db, {
     vaultId: vault.id,
     setName,
@@ -92,4 +95,39 @@ export async function addDebateIn(
         status === 'published' ? new Date('2026-12-18T09:00:00Z') : null,
     })
   return id
+}
+
+// Plays a whole debate with fake bots through the real orchestrator, so it ends as a draft
+// with real closing verdicts. Each bot's verdict can be set, or null to leave it out.
+export async function playFakeDebate(
+  db: Knex,
+  debateId: number,
+  verdicts: Partial<Record<BotKey, string | null>> = {},
+): Promise<void> {
+  const replies = Object.fromEntries(
+    BOT_KEYS.map((bot) => {
+      const reply: ReplyFunction = async (request) => {
+        if (!request.userPrompt.includes('Round 3, closing')) {
+          return replyWith(`${BOT_NAMES[bot]} argues. ${words(60)}`)
+        }
+        const verdict =
+          bot in verdicts ? verdicts[bot] : `${BOT_NAMES[bot]} has decided.`
+        return replyWith(
+          verdict === null
+            ? `${BOT_NAMES[bot]} closes. ${words(20)}.`
+            : `${BOT_NAMES[bot]} closes. ${words(20)}.\n\nVerdict: ${verdict}`,
+        )
+      }
+      return [bot, reply]
+    }),
+  ) as Record<BotKey, ReplyFunction>
+  await orchestrate({
+    db,
+    debateId,
+    replies,
+    capUsd: 100,
+    maxCostUsd: null,
+    sleep: async () => {},
+    now: () => 0,
+  })
 }
