@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { Disclaimer } from './components/Disclaimer/Disclaimer'
 import { NavBar } from './components/NavBar/NavBar'
+import { AboutPage } from './pages/AboutPage/AboutPage'
 import { DebatePage } from './pages/DebatePage/DebatePage'
 import { HomePage } from './pages/HomePage/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage/NotFoundPage'
@@ -14,6 +15,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/vaults/:slug" element={<DebatePage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <Disclaimer />

@@ -78,4 +78,17 @@ describe('App', () => {
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toHaveTextContent('fan project')
   })
+
+  it('shows the About page at /about', () => {
+    // Arrange
+    const address = '/about'
+
+    // Act
+    showAt(address)
+
+    // Assert
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'About this experiment' }),
+    ).toBeInTheDocument()
+  })
 })
