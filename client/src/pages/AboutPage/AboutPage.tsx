@@ -36,6 +36,11 @@ export function AboutPage() {
           The bots get each experiment&apos;s setup and nothing about how it
           turned out in the games, so nothing nudges them towards an answer.
         </p>
+        <p>
+          The experimental debates are scenarios I wrote myself, outside the
+          vaults. The bots debate them with the same rules, models and word
+          budgets.
+        </p>
       </section>
 
       <section aria-labelledby="fair">
@@ -87,7 +92,7 @@ export function AboutPage() {
         <h2 id="memory">A clean memory for every debate</h2>
         <p>
           Each debate starts fresh. The prompt for every turn is built only from
-          the rules, that vault&apos;s setup and that debate&apos;s own
+          the rules, that experiment&apos;s setup and that debate&apos;s own
           messages. An automated test runs two debates in a row and checks that
           nothing from the first reaches any prompt of the second.
         </p>

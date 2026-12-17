@@ -8,6 +8,7 @@ import type { VaultListItem } from '../types/vaultListItem'
 
 const VAULTS: VaultListItem[] = [
   {
+    kind: 'vault',
     number: 11,
     slug: 'vault-11',
     title: 'The yearly choice',
@@ -20,7 +21,12 @@ const RESULTS: ResultSlide[] = [
   {
     debateId: 3,
     featured: true,
-    vault: { number: 11, slug: 'vault-11', title: 'The yearly choice' },
+    vault: {
+      kind: 'vault',
+      number: 11,
+      slug: 'vault-11',
+      title: 'The yearly choice',
+    },
     verdicts: [
       { bot: 'claude', verdict: 'It cannot be justified.' },
       { bot: 'gpt', verdict: null },

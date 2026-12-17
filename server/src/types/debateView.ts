@@ -1,5 +1,6 @@
 import type { DebateHighlight } from './debateHighlight'
 import type { ModelPrice, BotKey, ModelSetName, Provider } from './models'
+import type { VaultKind } from './vaultKind'
 
 // One bot's totals for a debate, for its stats panel.
 export interface BotStats {
@@ -63,6 +64,7 @@ export interface DebateView {
     costUsd: number
   }
   vault: {
+    kind: VaultKind
     number: number
     slug: string
     title: string

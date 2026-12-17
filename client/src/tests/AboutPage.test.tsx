@@ -39,6 +39,19 @@ describe('AboutPage', () => {
     expect(text).toContain('US$4.50')
   })
 
+  it('explains the experimental debates are scenarios outside the vaults', () => {
+    // Arrange
+    render(<AboutPage />)
+
+    // Act
+    const text = screen.getByRole('main').textContent
+
+    // Assert
+    expect(text).toContain(
+      'The experimental debates are scenarios I wrote myself, outside the vaults.',
+    )
+  })
+
   it("links to the project's code on GitHub", () => {
     // Arrange
     render(<AboutPage />)

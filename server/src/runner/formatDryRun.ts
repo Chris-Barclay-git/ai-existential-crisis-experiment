@@ -5,6 +5,7 @@ import type { CostEstimate } from '../types/costEstimate'
 import type { BotKey, BotModel, ModelSetName, Provider } from '../types/models'
 import type { SavedVault } from '../types/savedVault'
 import type { SpendCheck } from '../types/spendCheck'
+import { vaultLabel } from '../lib/vaultLabel'
 
 // Everything a dry run shows.
 export interface DryRun {
@@ -44,7 +45,7 @@ export function formatDryRun(run: DryRun): string {
     : ['Refused:', ...run.check.reasons.map((reason) => `- ${reason}`)]
 
   return [
-    `Dry run: Vault ${run.vault.number}, "${run.vault.title}", ${run.setName} models. No AI is called.`,
+    `Dry run: ${vaultLabel(run.vault.kind, run.vault.number)}, "${run.vault.title}", ${run.setName} models. No AI is called.`,
     '',
     `--- System prompt (version ${run.promptVersion}) ---`,
     run.systemPrompt,

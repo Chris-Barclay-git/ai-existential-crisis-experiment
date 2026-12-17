@@ -1,9 +1,10 @@
 import { MODEL_SETS } from '../data/models'
 import type { DebateArgs, DebateCommand } from '../types/debateArgs'
 import type { ModelSetName } from '../types/models'
+import type { VaultKind } from '../types/vaultKind'
 
 const USAGE = [
-  'Usage: npm run debate -- --vault <number> [--models flagship|dev] [--dry-run] [--max-cost <US$>]',
+  'Usage: npm run debate -- --vault|--experiment <number> [--models flagship|dev] [--dry-run] [--max-cost <US$>]',
   '   or: npm run debate -- --resume <debate id> [--max-cost <US$>]',
   '   or: npm run debate -- --publish|--unpublish|--feature <debate id>',
 ].join('\n')
@@ -25,8 +26,8 @@ function readId(flag: string, value: string): number {
 
 // Reads the debate command's arguments. Anything it doesn't know is an error with the
 // usage line, so a typo never starts a run that costs money. A resumed debate keeps the
-// vault and models it started with, so --resume can't be mixed with --vault or --models.
-// Whether the vault or debate exists is checked against the database afterwards. A
+// vault and models it started with, so --resume can't be mixed with --vault, --experiment
+// or --models. A debate is about one vault or one experiment, never both. Whether it exists is checked against the database afterwards. A
 // publishing command takes a debate id and nothing else, so it can't be mixed with a run.
 export function parseDebateArgs(args: string[]): DebateArgs {
   const commandFlag = args.find((arg) => arg in COMMANDS)
@@ -42,6 +43,7 @@ export function parseDebateArgs(args: string[]): DebateArgs {
         debateId: readId(commandFlag, args[1] ?? ''),
       },
       vault: null,
+      vaultKind: 'vault',
       resume: null,
       setName: 'flagship',
       dryRun: false,
@@ -50,6 +52,8 @@ export function parseDebateArgs(args: string[]): DebateArgs {
   }
 
   let vault: number | null = null
+  let vaultKind: VaultKind = 'vault'
+  let subjects = 0
   let resume: number | null = null
   let setName: ModelSetName = 'flagship'
   let modelsGiven = false
@@ -62,14 +66,24 @@ export function parseDebateArgs(args: string[]): DebateArgs {
       dryRun = true
       continue
     }
-    if (!['--vault', '--resume', '--models', '--max-cost'].includes(arg)) {
+    if (
+      ![
+        '--vault',
+        '--experiment',
+        '--resume',
+        '--models',
+        '--max-cost',
+      ].includes(arg)
+    ) {
       throw new Error(`Unexpected argument "${arg}".\n${USAGE}`)
     }
 
     i += 1
     const value = args[i] ?? ''
-    if (arg === '--vault') {
-      vault = readId('--vault', value)
+    if (arg === '--vault' || arg === '--experiment') {
+      vault = readId(arg, value)
+      vaultKind = arg === '--vault' ? 'vault' : 'experiment'
+      subjects += 1
     } else if (arg === '--resume') {
       resume = readId('--resume', value)
     } else if (arg === '--models') {
@@ -89,13 +103,26 @@ export function parseDebateArgs(args: string[]): DebateArgs {
     }
   }
 
+  if (subjects > 1) {
+    throw new Error(
+      `Give one --vault or one --experiment, not both or twice.\n${USAGE}`,
+    )
+  }
   if (resume !== null && (vault !== null || modelsGiven || dryRun)) {
     throw new Error(
       `--resume carries on a debate with the vault and models it started with, so it takes only --max-cost.\n${USAGE}`,
     )
   }
   if (resume === null && vault === null) {
-    throw new Error(`Say which vault to debate.\n${USAGE}`)
+    throw new Error(`Say which vault or experiment to debate.\n${USAGE}`)
   }
-  return { command: null, vault, resume, setName, dryRun, maxCostUsd }
+  return {
+    command: null,
+    vault,
+    vaultKind,
+    resume,
+    setName,
+    dryRun,
+    maxCostUsd,
+  }
 }

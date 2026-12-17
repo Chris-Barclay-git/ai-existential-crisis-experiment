@@ -20,6 +20,7 @@ export async function loadDebate(
       'debates.models_set',
       'debates.system_prompt',
       'debates.prompt_version',
+      'vaults.kind',
       'vaults.number',
       'vaults.brief',
     )
@@ -47,6 +48,7 @@ export async function loadDebate(
     id: debate.id,
     status: debate.status,
     setName: debate.models_set as ModelSetName,
+    vaultKind: debate.kind,
     vaultNumber: debate.number,
     brief: debate.brief,
     systemPrompt: debate.system_prompt,

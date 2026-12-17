@@ -22,6 +22,7 @@ describe.each(TEST_DATABASES)('getDebateSummary on $name', ({ connect }) => {
     // Assert
     expect(summary).toEqual({
       id,
+      vaultKind: 'vault',
       vaultNumber: 11,
       status: 'published',
       setName: 'flagship',

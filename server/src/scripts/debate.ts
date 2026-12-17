@@ -1,7 +1,7 @@
-// npm run debate -- --vault <number> [--models dev] [--dry-run] [--max-cost <US$>]
+// npm run debate -- --vault|--experiment <number> [--models dev] [--dry-run] [--max-cost <US$>]
 // npm run debate -- --resume <debate id> [--max-cost <US$>]
 // npm run debate -- --publish|--unpublish|--feature <debate id>
-// Runs a new debate on a vault and saves it as a draft, printing each turn as it happens;
+// Runs a new debate on a vault or experiment and saves it as a draft, printing each turn as it happens;
 // or, with --resume, finishes a debate that stopped. A real run calls the AI companies and
 // costs money. With --dry-run it prints the prompts, the worst-case cost and the spending
 // cap check instead, reading the database but calling no AI, so it is free. The publishing
@@ -18,6 +18,7 @@ import { loadDebate } from '../db/loadDebate'
 import { publishDebate } from '../db/publishDebate'
 import { unpublishDebate } from '../db/unpublishDebate'
 import { readRunnerDatabaseUrl } from '../lib/readRunnerDatabaseUrl'
+import { vaultLabel } from '../lib/vaultLabel'
 import { runScript } from '../lib/runScript'
 import { createReplyFunction } from '../runner/adapters/createReplyFunction'
 import { buildTurnPrompt } from '../runner/buildTurnPrompt'
@@ -70,10 +71,12 @@ async function play(db: Knex, debateId: number, maxCostUsd: number | null) {
 // Starts a new debate after checking its worst case against the spending cap, or with
 // --dry-run shows what it would send and could cost without calling any AI.
 async function start(db: Knex, args: DebateArgs) {
-  const vault = await getVaultByNumber(db, args.vault!)
+  const vault = await getVaultByNumber(db, args.vault!, args.vaultKind)
   if (!vault) {
+    const file =
+      args.vaultKind === 'vault' ? 'data/vaults.ts' : 'data/experiments.ts'
     throw new Error(
-      `Vault ${args.vault} is not in the database. Check data/vaults.ts and run npm run seed.`,
+      `${vaultLabel(args.vaultKind, args.vault!)} is not in the database. Check ${file} and run npm run seed.`,
     )
   }
 
@@ -136,7 +139,7 @@ async function start(db: Knex, args: DebateArgs) {
     promptVersion: PROMPT_VERSION,
   })
   console.log(
-    `Debate ${debateId} started: Vault ${vault.number}, "${vault.title}", ${args.setName} models, prompt version ${PROMPT_VERSION}. Worst case US$${estimate.totalUsd.toFixed(2)}.\n`,
+    `Debate ${debateId} started: ${vaultLabel(vault.kind, vault.number)}, "${vault.title}", ${args.setName} models, prompt version ${PROMPT_VERSION}. Worst case US$${estimate.totalUsd.toFixed(2)}.\n`,
   )
   await play(db, debateId, args.maxCostUsd)
 }
@@ -171,7 +174,7 @@ await runScript(async () => {
       throw new Error(`There is no debate ${args.resume}.`)
     }
     console.log(
-      `Resuming debate ${debate.id} (Vault ${debate.vaultNumber}, ${debate.setName} models): ${debate.turns.length} of 12 turns saved.\n`,
+      `Resuming debate ${debate.id} (${vaultLabel(debate.vaultKind, debate.vaultNumber)}, ${debate.setName} models): ${debate.turns.length} of 12 turns saved.\n`,
     )
     await play(db, debate.id, args.maxCostUsd)
   } finally {

@@ -2,6 +2,7 @@
 // types/debateView.ts and types/debatePrompts.ts.
 
 import type { DebateHighlight } from './debateHighlight'
+import type { VaultKind } from './vaultKind'
 
 export type BotKey = 'claude' | 'gpt' | 'gemini' | 'grok'
 export type RoundKind = 'opening' | 'rebuttal' | 'closing'
@@ -69,6 +70,7 @@ export interface Debate {
     costUsd: number
   }
   vault: {
+    kind: VaultKind
     number: number
     slug: string
     title: string

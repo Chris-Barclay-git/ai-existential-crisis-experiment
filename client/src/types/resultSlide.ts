@@ -1,3 +1,4 @@
+import type { VaultKind } from './vaultKind'
 import type { Verdict } from './verdict'
 
 // One slide of the home page results slideshow, as GET /api/results sends it: a vault, its
@@ -6,6 +7,7 @@ export interface ResultSlide {
   debateId: number
   featured: boolean
   vault: {
+    kind: VaultKind
     number: number
     slug: string
     title: string

@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { HomePage } from '../pages/HomePage/HomePage'
 
@@ -21,6 +21,7 @@ function serverAnswers(answers: Record<string, Answer>) {
 }
 
 const VAULT_11 = {
+  kind: 'vault',
   number: 11,
   slug: 'vault-11',
   title: 'The yearly choice',
@@ -32,7 +33,12 @@ const RESULTS = [
   {
     debateId: 1,
     featured: true,
-    vault: { number: 11, slug: 'vault-11', title: 'The yearly choice' },
+    vault: {
+      kind: 'vault',
+      number: 11,
+      slug: 'vault-11',
+      title: 'The yearly choice',
+    },
     verdicts: [{ bot: 'gemini', verdict: 'It teaches nothing.' }],
   },
 ]
@@ -111,6 +117,54 @@ describe('HomePage', () => {
       screen.getByRole('heading', { level: 3, name: 'The yearly choice' }),
     ).toBeInTheDocument()
     expect(screen.getByText(VAULT_11.teaser)).toBeInTheDocument()
+  })
+
+  it('lists the experiments in their own section after the vaults', async () => {
+    // Arrange
+    const experiment = {
+      kind: 'experiment',
+      number: 1,
+      slug: 'experiment-1',
+      title: 'The kinder family chat',
+      teaser: 'An AI secretly rewrites a family chat.',
+      debateId: 8,
+    }
+    serverAnswers({
+      '/api/vaults': { status: 200, body: [VAULT_11, experiment] },
+    })
+
+    // Act
+    showPage()
+
+    // Assert
+    const experimental = await screen.findByRole('region', {
+      name: 'Experimental',
+    })
+    const vaults = screen.getByRole('region', { name: 'The vaults' })
+    expect(
+      within(experimental).getByRole('link', {
+        name: 'Read the Experiment 1 debate',
+      }),
+    ).toHaveAttribute('href', '/experiments/experiment-1')
+    expect(within(vaults).queryByText('The kinder family chat')).toBeNull()
+    expect(
+      vaults.compareDocumentPosition(experimental) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('leaves out the Experimental section when no experiment is published', async () => {
+    // Arrange
+    serverAnswers({ '/api/vaults': { status: 200, body: [VAULT_11] } })
+
+    // Act
+    showPage()
+
+    // Assert
+    await screen.findByRole('heading', { level: 2, name: 'The vaults' })
+    expect(
+      screen.queryByRole('heading', { name: 'Experimental' }),
+    ).not.toBeInTheDocument()
   })
 
   it('says the debates are on their way, with no vault list, when nothing is published', async () => {

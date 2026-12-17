@@ -7,6 +7,7 @@ import type { VaultListItem } from '../types/vaultListItem'
 // A vault with a debate to read.
 function aVault(number: number): VaultListItem {
   return {
+    kind: 'vault',
     number,
     slug: `vault-${number}`,
     title: `Title ${number}`,

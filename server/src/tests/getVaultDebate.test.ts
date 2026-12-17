@@ -35,6 +35,28 @@ describe.each(TEST_DATABASES)('getVaultDebate on $name', ({ connect }) => {
     expect(view?.messages).toHaveLength(12)
   })
 
+  it("gives an experiment's debate by its slug, with the experiment's kind", async () => {
+    // Arrange
+    db = await connect()
+    const id = await addDebateIn(
+      db,
+      'flagship',
+      'running',
+      false,
+      1,
+      'experiment',
+    )
+    await playFakeDebate(db, id)
+    await publishDebate(db, id, () => new Date('2026-12-20T00:00:00Z'))
+
+    // Act
+    const view = await getVaultDebate(db, 'experiment-1')
+
+    // Assert
+    expect(view?.debate.id).toBe(id)
+    expect(view?.vault).toMatchObject({ kind: 'experiment', number: 1 })
+  })
+
   it('gives null for an unknown vault, or one with nothing published', async () => {
     // Arrange
     db = await connect()

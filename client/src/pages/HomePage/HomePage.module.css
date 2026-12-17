@@ -35,3 +35,8 @@
   border: 1px dashed var(--border);
   border-radius: var(--radius);
 }
+
+.sectionIntro {
+  margin: -0.25rem 0 0.75rem;
+  color: var(--muted);
+}

@@ -24,6 +24,7 @@ describe.each(TEST_DATABASES)('getVaults on $name', ({ connect }) => {
     // Assert
     expect(vaults).toEqual([
       {
+        kind: 'vault',
         number: 81,
         slug: 'vault-81',
         title: expect.any(String),

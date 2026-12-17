@@ -1,5 +1,6 @@
 import type { DebateCommand } from '../types/debateArgs'
 import type { DebateSummary } from '../types/debateSummary'
+import { vaultLabel } from '../lib/vaultLabel'
 
 // Says in one line what a publishing command did, naming the debate fully enough to catch
 // a wrong id. The live site caches its lists for 5 minutes, so a change shows within that;
@@ -8,7 +9,7 @@ export function formatPublishResult(
   action: DebateCommand['action'],
   debate: DebateSummary,
 ): string {
-  const name = `Debate ${debate.id} (Vault ${debate.vaultNumber}, ${debate.setName} models, prompt version ${debate.promptVersion})`
+  const name = `Debate ${debate.id} (${vaultLabel(debate.vaultKind, debate.vaultNumber)}, ${debate.setName} models, prompt version ${debate.promptVersion})`
   if (action === 'publish') {
     return `${name} is published. The live site shows it within about 5 minutes.`
   }
