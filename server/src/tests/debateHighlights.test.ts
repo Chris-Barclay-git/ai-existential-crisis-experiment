@@ -5,7 +5,7 @@ import { BOT_NAMES } from '../data/models'
 const NAMES = Object.values(BOT_NAMES)
 
 describe('DEBATE_HIGHLIGHTS', () => {
-  it('has three points for each published debate: Vaults 11, 81, 95, 27, 34 and 114', () => {
+  it('has three points for each published debate: Vaults 11, 81, 95, 27, 34 and 114, and Experiment 1', () => {
     // Arrange
     const debates = Object.keys(DEBATE_HIGHLIGHTS)
 
@@ -15,8 +15,8 @@ describe('DEBATE_HIGHLIGHTS', () => {
     )
 
     // Assert
-    expect(debates).toEqual(['2', '3', '4', '5', '6', '7'])
-    expect(counts).toEqual([3, 3, 3, 3, 3, 3])
+    expect(debates).toEqual(['2', '3', '4', '5', '6', '7', '8'])
+    expect(counts).toEqual([3, 3, 3, 3, 3, 3, 3])
   })
 
   it('gives every point a title and text that names at least two of the bots', () => {
@@ -34,12 +34,12 @@ describe('DEBATE_HIGHLIGHTS', () => {
     expect(problems).toEqual([])
   })
 
-  it('names no model but the four bots, and never the vault number', () => {
+  it('names no model but the four bots, and never the vault or experiment number', () => {
     // Arrange
     const text = JSON.stringify(DEBATE_HIGHLIGHTS)
 
     // Act
-    const mentions = text.match(/DeepSeek|Vault \d+/g)
+    const mentions = text.match(/DeepSeek|Vault \d+|Experiment \d+/g)
 
     // Assert
     expect(mentions).toBeNull()

@@ -101,4 +101,20 @@ export const DEBATE_HIGHLIGHTS: Record<number, DebateHighlight[]> = {
       text: 'Gemini argued that money and outside connections lose their value in the shelter. Grok and Claude said promises of future reward could still sway him if anyone expects a world afterwards, and GPT agreed. Gemini held out, saying the war destroys what backs pre-war wealth, but conceded that ties between the residents themselves would matter straight away.',
     },
   ],
+
+  // Experiment 1, The kinder family chat
+  8: [
+    {
+      title: 'Is the warmth real?',
+      text: 'Grok called the peace hollow: the family is responding to a fiction. Claude disagreed, because the family chose to meet in person, where no AI edits anything. Gemini and GPT sided with Claude. Grok held out, saying the visits were still fed by forged messages.',
+    },
+    {
+      title: 'Can the filter be switched off?',
+      text: "Claude argued the family member can't stop now. Switching it off would expose raw speech to people who have lost two years of practice hearing it. GPT disagreed: meeting more often means they've been hearing unedited speech face to face all along. Gemini agreed with GPT, and Claude changed its mind.",
+    },
+    {
+      title: 'What if they find out?',
+      text: 'Gemini argued that being told would shatter trust, as everyone wondered what their relatives had really typed. GPT said they might turn on the relative who deceived them while their other relationships survived. Grok agreed that not every bond would break. Gemini held out.',
+    },
+  ],
 }

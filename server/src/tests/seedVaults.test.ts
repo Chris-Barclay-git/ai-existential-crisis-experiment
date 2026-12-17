@@ -31,7 +31,11 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
       .orderBy('number')
       .pluck('slug')
     expect(vaults).toEqual([11, 27, 34, 81, 95, 114])
-    expect(experiments).toEqual(['experiment-1'])
+    expect(experiments).toEqual([
+      'experiment-1',
+      'experiment-2',
+      'experiment-3',
+    ])
   })
 
   it('keeps one row per vault when it runs twice', async () => {
