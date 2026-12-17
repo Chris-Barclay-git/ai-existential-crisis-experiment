@@ -1,11 +1,19 @@
 import { MODEL_SETS } from '../data/models'
-import type { DebateArgs } from '../types/debateArgs'
+import type { DebateArgs, DebateCommand } from '../types/debateArgs'
 import type { ModelSetName } from '../types/models'
 
 const USAGE = [
   'Usage: npm run debate -- --vault <number> [--models flagship|dev] [--dry-run] [--max-cost <US$>]',
   '   or: npm run debate -- --resume <debate id> [--max-cost <US$>]',
+  '   or: npm run debate -- --publish|--unpublish|--feature <debate id>',
 ].join('\n')
+
+// The publishing commands, each with the action it stands for.
+const COMMANDS: Record<string, DebateCommand['action']> = {
+  '--publish': 'publish',
+  '--unpublish': 'unpublish',
+  '--feature': 'feature',
+}
 
 // Reads a whole number given after a flag, or explains what was wrong.
 function readId(flag: string, value: string): number {
@@ -18,8 +26,29 @@ function readId(flag: string, value: string): number {
 // Reads the debate command's arguments. Anything it doesn't know is an error with the
 // usage line, so a typo never starts a run that costs money. A resumed debate keeps the
 // vault and models it started with, so --resume can't be mixed with --vault or --models.
-// Whether the vault or debate exists is checked against the database afterwards.
+// Whether the vault or debate exists is checked against the database afterwards. A
+// publishing command takes a debate id and nothing else, so it can't be mixed with a run.
 export function parseDebateArgs(args: string[]): DebateArgs {
+  const commandFlag = args.find((arg) => arg in COMMANDS)
+  if (commandFlag) {
+    if (args[0] !== commandFlag || args.length > 2) {
+      throw new Error(
+        `${commandFlag} takes a debate id and nothing else.\n${USAGE}`,
+      )
+    }
+    return {
+      command: {
+        action: COMMANDS[commandFlag],
+        debateId: readId(commandFlag, args[1] ?? ''),
+      },
+      vault: null,
+      resume: null,
+      setName: 'flagship',
+      dryRun: false,
+      maxCostUsd: null,
+    }
+  }
+
   let vault: number | null = null
   let resume: number | null = null
   let setName: ModelSetName = 'flagship'
@@ -68,5 +97,5 @@ export function parseDebateArgs(args: string[]): DebateArgs {
   if (resume === null && vault === null) {
     throw new Error(`Say which vault to debate.\n${USAGE}`)
   }
-  return { vault, resume, setName, dryRun, maxCostUsd }
+  return { command: null, vault, resume, setName, dryRun, maxCostUsd }
 }
