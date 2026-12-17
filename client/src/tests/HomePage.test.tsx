@@ -100,7 +100,7 @@ describe('HomePage', () => {
     expect(screen.getByText(VAULT_11.teaser)).toBeInTheDocument()
   })
 
-  it('lists the experiments in their own section after the vaults', async () => {
+  it('lists the experiments in their own section, above the vaults', async () => {
     // Arrange
     const experiment = {
       kind: 'experiment',
@@ -129,13 +129,21 @@ describe('HomePage', () => {
     ).toHaveAttribute('href', '/experiments/experiment-1')
     expect(within(vaults).queryByText('The kinder family chat')).toBeNull()
     expect(
-      vaults.compareDocumentPosition(experimental) &
+      experimental.compareDocumentPosition(vaults) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
   })
 
-  it('lists the open questions in their own section, last, under /questions', async () => {
+  it('lists the open questions between the experiments and the vaults, under /questions', async () => {
     // Arrange
+    const experiment = {
+      kind: 'experiment',
+      number: 1,
+      slug: 'experiment-1',
+      title: 'The kinder family chat',
+      teaser: 'An AI secretly rewrites a family chat.',
+      debateId: 8,
+    }
     const question = {
       kind: 'question',
       number: 1,
@@ -145,7 +153,7 @@ describe('HomePage', () => {
       debateId: 11,
     }
     serverAnswers({
-      '/api/vaults': { status: 200, body: [VAULT_11, question] },
+      '/api/vaults': { status: 200, body: [VAULT_11, experiment, question] },
     })
 
     // Act
@@ -163,9 +171,10 @@ describe('HomePage', () => {
     ).toHaveAttribute('href', '/questions/question-1')
     expect(within(vaults).queryByText('The meaning of life')).toBeNull()
     expect(
-      vaults.compareDocumentPosition(questions) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Experimental', 'Open questions', 'The vaults'])
   })
 
   it('leaves out the Experimental section when no experiment is published', async () => {
