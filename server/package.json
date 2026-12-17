@@ -11,7 +11,9 @@
     "migrate": "node --env-file-if-exists=.env --import tsx src/scripts/migrate.ts",
     "migrate:rollback": "node --env-file-if-exists=.env --import tsx src/scripts/rollback.ts",
     "seed": "node --env-file-if-exists=.env --import tsx src/scripts/seed.ts",
-    "debate:ping": "node --env-file-if-exists=.env --import tsx src/scripts/ping.ts"
+    "debate": "node --env-file-if-exists=.env --import tsx src/scripts/debate.ts",
+    "debate:ping": "node --env-file-if-exists=.env --import tsx src/scripts/ping.ts",
+    "spend": "node --env-file-if-exists=.env --import tsx src/scripts/spend.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
