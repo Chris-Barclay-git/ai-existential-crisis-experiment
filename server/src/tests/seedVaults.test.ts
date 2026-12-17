@@ -35,6 +35,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
       'experiment-1',
       'experiment-2',
       'experiment-3',
+      'experiment-4',
     ])
   })
 
