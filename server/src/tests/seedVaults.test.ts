@@ -12,7 +12,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
     await db.destroy()
   })
 
-  it('adds the three vaults', async () => {
+  it('adds every vault', async () => {
     // Arrange
     db = await connect()
     await migrate(db)
@@ -22,10 +22,10 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
 
     // Assert
     const numbers = await db('vaults').orderBy('number').pluck('number')
-    expect(numbers).toEqual([11, 81, 95])
+    expect(numbers).toEqual([11, 27, 34, 81, 95, 114])
   })
 
-  it('keeps three vaults when it runs twice', async () => {
+  it('keeps one row per vault when it runs twice', async () => {
     // Arrange
     db = await connect()
     await migrate(db)
@@ -36,7 +36,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
 
     // Assert
     const [{ count }] = await db('vaults').count({ count: '*' })
-    expect(count).toBe(3)
+    expect(count).toBe(VAULTS.length)
   })
 
   it('updates a vault whose brief has changed, keeping its id', async () => {
@@ -69,7 +69,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
 
     // Assert
     const numbers = await db('vaults').orderBy('number').pluck('number')
-    expect(numbers).toEqual([11, 81])
+    expect(numbers).toEqual([11, 27, 34, 81, 114])
   })
 
   it('keeps a vault no longer in the list when it has a debate', async () => {
@@ -95,11 +95,22 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
 
     // Assert
     const numbers = await db('vaults').orderBy('number').pluck('number')
-    expect(numbers).toEqual([11, 81, 95])
+    expect(numbers).toEqual([11, 27, 34, 81, 95, 114])
   })
 })
 
 describe('VAULTS', () => {
+  it('lists the vaults in number order', () => {
+    // Arrange
+    const numbers = VAULTS.map((vault) => vault.number)
+
+    // Act
+    const sorted = [...numbers].sort((a, b) => a - b)
+
+    // Assert
+    expect(numbers).toEqual(sorted)
+  })
+
   it('gives every vault a unique number and a matching slug', () => {
     // Arrange
     const numbers = VAULTS.map((vault) => vault.number)
