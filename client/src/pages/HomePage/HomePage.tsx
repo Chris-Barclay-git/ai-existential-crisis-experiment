@@ -3,9 +3,9 @@ import { useVaults } from '../../hooks/useVaults'
 import styles from './HomePage.module.css'
 
 // The home page: what the site is, a debate arena for today's leading AI chatbots, then the
-// vault debates, the experimental ones and the open questions, each linking to its replay. A list with nothing
-// published is left out, and if nothing at all is published the page says the debates are
-// on their way.
+// experimental debates, the open questions and the vault debates, each linking to its
+// replay. A list with nothing published is left out, and if nothing at all is published
+// the page says the debates are on their way.
 export function HomePage() {
   const vaults = useVaults()
   const all = vaults.status === 'ready' ? vaults.vaults : []
@@ -41,12 +41,6 @@ export function HomePage() {
           The first debates are on their way. Check back soon.
         </p>
       )}
-      {vaultItems.length > 0 && (
-        <section className={styles.vaults} aria-labelledby="vaults-heading">
-          <h2 id="vaults-heading">The vaults</h2>
-          <VaultList vaults={vaultItems} />
-        </section>
-      )}
       {experimentItems.length > 0 && (
         <section
           className={styles.vaults}
@@ -67,6 +61,12 @@ export function HomePage() {
             answer.
           </p>
           <VaultList vaults={questionItems} />
+        </section>
+      )}
+      {vaultItems.length > 0 && (
+        <section className={styles.vaults} aria-labelledby="vaults-heading">
+          <h2 id="vaults-heading">The vaults</h2>
+          <VaultList vaults={vaultItems} />
         </section>
       )}
     </main>
