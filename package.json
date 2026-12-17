@@ -9,6 +9,9 @@
   "scripts": {
     "postinstall": "npm install --prefix client && npm install --prefix server",
     "dev": "concurrently --names server,client --prefix-colors cyan,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "migrate": "npm run migrate --prefix server",
+    "migrate:rollback": "npm run migrate:rollback --prefix server",
+    "seed": "npm run seed --prefix server",
     "check": "npm run format:check && npm run check:server && npm run check:client && npm run build --prefix client",
     "check:server": "cd server && npm run typecheck && npm test -- --run",
     "check:client": "cd client && npm run typecheck && npm run lint && npm test -- --run",

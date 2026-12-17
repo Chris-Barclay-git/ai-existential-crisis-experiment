@@ -7,18 +7,25 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest"
+    "test": "vitest",
+    "migrate": "node --env-file-if-exists=.env --import tsx src/scripts/migrate.ts",
+    "migrate:rollback": "node --env-file-if-exists=.env --import tsx src/scripts/rollback.ts",
+    "seed": "node --env-file-if-exists=.env --import tsx src/scripts/seed.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "better-sqlite3": "^13.2.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16",
     "typescript": "~7.0.2",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "knex": "^3.3.0",
+    "pg": "^8.23.1"
   }
 }
