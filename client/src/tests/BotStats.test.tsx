@@ -110,6 +110,27 @@ describe('BotStats', () => {
     expect(screen.queryByText('Settings sent')).not.toBeInTheDocument()
   })
 
+  it('shows a price exactly, without rounding it to the cent', () => {
+    // Arrange
+    const participant = claude({
+      prices: {
+        inputPerMillion: 0.075,
+        outputPerMillion: 0.3,
+        checkedOn: '2026-12-16',
+      },
+    })
+
+    // Act
+    setup(participant)
+
+    // Assert
+    expect(
+      screen.getByText(
+        'Priced at US$0.075 in and US$0.30 out per million tokens, checked 2026-12-16.',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('loads nothing until "What this bot saw" is opened', () => {
     // Arrange
     const { loadPrompts } = setup()

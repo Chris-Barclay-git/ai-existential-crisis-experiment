@@ -35,7 +35,9 @@ export function BotStats({
   const look = BOTS[participant.bot]
   const { stats, prices, settingsSent } = participant
   const hasSettings = Object.keys(settingsSent).length > 0
-  const dollars = (usd: number) => `US$${usd.toFixed(2)}`
+  // Prices per million tokens, shown as recorded rather than rounded to the cent.
+  const dollars = (usd: number) =>
+    `US$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
 
   return (
     <article
