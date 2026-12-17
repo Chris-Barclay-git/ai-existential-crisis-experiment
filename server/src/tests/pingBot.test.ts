@@ -53,7 +53,7 @@ describe.each(TEST_DATABASES)('pingBot on $name', ({ connect }) => {
     expect(sent).toHaveLength(1)
     expect(sent[0]).toMatchObject({
       userPrompt: PING_USER_PROMPT,
-      maxTokens: 1500,
+      maxTokens: 4000,
     })
   })
 
