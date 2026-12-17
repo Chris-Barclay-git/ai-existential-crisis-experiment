@@ -13,7 +13,8 @@
     "seed": "node --env-file-if-exists=.env --import tsx src/scripts/seed.ts",
     "debate": "node --env-file-if-exists=.env --import tsx src/scripts/debate.ts",
     "debate:ping": "node --env-file-if-exists=.env --import tsx src/scripts/ping.ts",
-    "spend": "node --env-file-if-exists=.env --import tsx src/scripts/spend.ts"
+    "spend": "node --env-file-if-exists=.env --import tsx src/scripts/spend.ts",
+    "verify:readonly": "node --env-file-if-exists=.env --import tsx src/scripts/verifyReadOnly.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
