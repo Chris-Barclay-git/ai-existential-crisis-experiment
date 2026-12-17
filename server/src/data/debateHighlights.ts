@@ -53,4 +53,52 @@ export const DEBATE_HIGHLIGHTS: Record<number, DebateHighlight[]> = {
       text: 'Gemini argued that drugs appearing from nowhere would inevitably breed distrust. GPT and Grok said the residents might rally round each other instead, and Claude sided partly with Gemini: distrust is likely, but not inevitable. This one stayed unresolved.',
     },
   ],
+
+  // Vault 27, The overcrowded shelter
+  5: [
+    {
+      title: 'Would they find out too late?',
+      text: "Claude and Gemini argued that the secret means the residents would only discover the shortfall when it was too late. GPT pointed out that the brief doesn't stop them counting the supplies themselves. Claude and Grok agreed, and Gemini conceded they might check early, though a count means little without knowing how long they must stay.",
+    },
+    {
+      title: 'Is there anything to learn?',
+      text: "GPT argued that how people notice creeping scarcity and give up equal sharing is worth knowing, and Gemini and Claude came round to that. Grok held that knowledge taken through a lethal trap isn't legitimate. Claude replied that wrongly obtained knowledge can still be true.",
+    },
+    {
+      title: 'Finding or anecdote?',
+      text: 'Claude split from GPT: one shelter with no comparison is an anecdote, not a finding, and Gemini agreed. GPT held that a single case can still suggest useful ideas, such as how to warn people in future emergencies.',
+    },
+  ],
+
+  // Vault 34, The open armoury
+  6: [
+    {
+      title: 'Does the lock really take a freedom away?',
+      text: "GPT and Gemini both pointed out that locking the armoury doesn't take back weapons people already carry. It would freeze an unequal split between armed and unarmed residents rather than remove a freedom. Claude called it the strongest point in the debate, saying the study wouldn't even test what it claims to.",
+    },
+    {
+      title: 'Can muddied results still be worth something?',
+      text: "Gemini and Grok argued that with war fear, confinement and inequality all mixed together, nothing usable could be learned. Claude and GPT disagreed: not knowing why people react doesn't make what they do worthless. Neither side moved.",
+    },
+    {
+      title: "Would they find out it's an experiment?",
+      text: "Claude, Gemini and Grok assumed the residents would discover the deception. GPT pointed out that the brief doesn't say so, and that some residents might even welcome the lock. All three conceded.",
+    },
+  ],
+
+  // Vault 114, The rich in squalor
+  7: [
+    {
+      title: 'Is the war even real?',
+      text: "Grok treated the nuclear war as part of the deception. Claude pointed out that the brief never says it's fake: the residents are deceived about being studied, not about the war. Gemini agreed, and Grok changed its mind in its closing.",
+    },
+    {
+      title: 'One elite, or rivals?',
+      text: 'Claude expected a united elite against one isolated man. GPT argued that the rich would compete for his favour, which could make him stronger as the referee of their disputes. Gemini agreed with GPT, and Claude changed its mind.',
+    },
+    {
+      title: 'Is money worth anything underground?',
+      text: 'Gemini argued that money and outside connections lose their value in the shelter. Grok and Claude said promises of future reward could still sway him if anyone expects a world afterwards, and GPT agreed. Gemini held out, saying the war destroys what backs pre-war wealth, but conceded that ties between the residents themselves would matter straight away.',
+    },
+  ],
 }
