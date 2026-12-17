@@ -1,4 +1,5 @@
 import type { Knex } from 'knex'
+import { DEBATE_HIGHLIGHTS } from '../data/debateHighlights'
 import { BOT_KEYS } from '../data/models'
 import { MODEL_PRICES } from '../data/modelPrices'
 import { toIsoTime } from '../lib/toIsoTime'
@@ -7,6 +8,7 @@ import type {
   MessageView,
   ParticipantView,
 } from '../types/debateView'
+import type { DebateHighlight } from '../types/debateHighlight'
 import type { BotKey } from '../types/models'
 import { visibleStatuses } from './visibleStatuses'
 
@@ -23,13 +25,16 @@ function readSettings(text: string): Record<string, unknown> {
 
 // Loads one debate for its page: the debate and its vault, each bot with its exact model,
 // the settings it was sent, the prices used and its totals, and every message in turn
-// order with its tokens, cost and response time. Prompts are left out; getPrompts loads
-// them only when a visitor asks. Returns null when the debate doesn't exist or the site
-// may not show it (running, or a draft without SHOW_DRAFTS), so both look the same.
+// order with its tokens, cost and response time, and our summary of what the bots argued
+// about, from `highlights` (the hand-written ones by default; tests pass their own).
+// Prompts are left out; getPrompts loads them only when a visitor asks. Returns null when
+// the debate doesn't exist or the site may not show it (running, or a draft without
+// SHOW_DRAFTS), so both look the same.
 export async function getDebate(
   db: Knex,
   id: number,
   showDrafts = false,
+  highlights: Record<number, DebateHighlight[]> = DEBATE_HIGHLIGHTS,
 ): Promise<DebateView | null> {
   const debate = await db('debates')
     .join('vaults', 'vaults.id', 'debates.vault_id')
@@ -138,5 +143,6 @@ export async function getDebate(
     },
     participants,
     messages,
+    highlights: highlights[id] ?? [],
   }
 }

@@ -14,6 +14,7 @@ function aDebate(status: 'draft' | 'published' = 'published'): Debate {
       title: 'The yearly choice',
       brief: 'Once a year, the residents must choose.',
     },
+    highlights: [],
     participants: [
       {
         bot: 'claude',
@@ -170,6 +171,43 @@ describe('DebatePage', () => {
     await screen.findByRole('heading', { level: 1, name: 'The yearly choice' })
     expect(
       screen.queryByRole('region', { name: 'Where they landed' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows what they argued about under where they landed, when the debate has a summary', async () => {
+    // Arrange
+    const debate = aDebate()
+    debate.highlights = [
+      {
+        title: 'Is there anything to learn?',
+        text: 'Gemini said no; GPT disagreed.',
+      },
+    ]
+    serverAnswers(200, debate)
+
+    // Act
+    showPage()
+
+    // Assert
+    const box = await screen.findByRole('region', {
+      name: 'What they argued about',
+    })
+    expect(box).toHaveTextContent('Is there anything to learn?')
+  })
+
+  it('leaves out what they argued about with no summary, even from an older answer without one', async () => {
+    // Arrange
+    const debate = aDebate() as Partial<ReturnType<typeof aDebate>>
+    delete debate.highlights
+    serverAnswers(200, debate)
+
+    // Act
+    showPage()
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'The yearly choice' })
+    expect(
+      screen.queryByRole('region', { name: 'What they argued about' }),
     ).not.toBeInTheDocument()
   })
 

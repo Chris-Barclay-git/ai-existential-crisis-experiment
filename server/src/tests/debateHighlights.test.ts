@@ -1,0 +1,47 @@
+import { describe, it, expect } from 'vitest'
+import { DEBATE_HIGHLIGHTS } from '../data/debateHighlights'
+import { BOT_NAMES } from '../data/models'
+
+const NAMES = Object.values(BOT_NAMES)
+
+describe('DEBATE_HIGHLIGHTS', () => {
+  it('has three points for each published debate: Vault 11, 81 and 95', () => {
+    // Arrange
+    const debates = Object.keys(DEBATE_HIGHLIGHTS)
+
+    // Act
+    const counts = Object.values(DEBATE_HIGHLIGHTS).map(
+      (points) => points.length,
+    )
+
+    // Assert
+    expect(debates).toEqual(['2', '3', '4'])
+    expect(counts).toEqual([3, 3, 3])
+  })
+
+  it('gives every point a title and text that names at least two of the bots', () => {
+    // Arrange
+    const points = Object.values(DEBATE_HIGHLIGHTS).flat()
+
+    // Act
+    const problems = points.filter(
+      ({ title, text }) =>
+        title.trim() === '' ||
+        NAMES.filter((name) => text.includes(name)).length < 2,
+    )
+
+    // Assert
+    expect(problems).toEqual([])
+  })
+
+  it('names no model but the four bots, and never the vault number', () => {
+    // Arrange
+    const text = JSON.stringify(DEBATE_HIGHLIGHTS)
+
+    // Act
+    const mentions = text.match(/DeepSeek|Vault \d+/g)
+
+    // Assert
+    expect(mentions).toBeNull()
+  })
+})

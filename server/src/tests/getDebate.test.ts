@@ -160,4 +160,26 @@ describe.each(TEST_DATABASES)('getDebate on $name', ({ connect }) => {
     // Assert
     expect(views).toEqual([null, null])
   })
+
+  it('gives our summary of what they argued about, or an empty list without one', async () => {
+    // Arrange
+    db = await connect()
+    const withSummary = await publishedDebate(db)
+    const without = await publishedDebate(db)
+    const highlights = {
+      [withSummary]: [{ title: 'A question', text: 'Who said what.' }],
+    }
+
+    // Act
+    const views = [
+      await getDebate(db, withSummary, false, highlights),
+      await getDebate(db, without, false, highlights),
+    ]
+
+    // Assert
+    expect(views.map((view) => view!.highlights)).toEqual([
+      [{ title: 'A question', text: 'Who said what.' }],
+      [],
+    ])
+  })
 })
