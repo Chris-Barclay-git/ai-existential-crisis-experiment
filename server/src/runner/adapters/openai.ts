@@ -25,6 +25,8 @@ export function createOpenAIReply(
     providerName: 'OpenAI',
     modelId,
     extraParams: { reasoning_effort: REASONING_EFFORT, store: false },
+    rulesRole: 'developer',
+    reasoningInCompletion: true,
     getClient,
   })
 }
