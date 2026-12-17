@@ -3,16 +3,39 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { HomePage } from '../pages/HomePage/HomePage'
 
-// Makes the site's fetch answer with a status and a body, or never answer.
-function serverAnswers(status: number | 'never', body: unknown = []) {
-  const fetchFunction = vi.fn(() =>
-    status === 'never'
+type Answer = { status: number; body: unknown } | 'never'
+
+// Makes the site's fetch answer each address its own way. An address not given never
+// answers, as if still loading.
+function serverAnswers(answers: Record<string, Answer>) {
+  const fetchFunction = vi.fn((address: string) => {
+    const answer = answers[address] ?? 'never'
+    return answer === 'never'
       ? new Promise<Response>(() => {})
-      : Promise.resolve(new Response(JSON.stringify(body), { status })),
-  )
+      : Promise.resolve(
+          new Response(JSON.stringify(answer.body), { status: answer.status }),
+        )
+  })
   vi.stubGlobal('fetch', fetchFunction)
   return fetchFunction
 }
+
+const VAULT_11 = {
+  number: 11,
+  slug: 'vault-11',
+  title: 'The yearly choice',
+  teaser: 'Each year the residents must choose one of their own.',
+  debateId: 1,
+}
+
+const RESULTS = [
+  {
+    debateId: 1,
+    featured: true,
+    vault: { number: 11, slug: 'vault-11', title: 'The yearly choice' },
+    verdicts: [{ bot: 'gemini', verdict: 'It teaches nothing.' }],
+  },
+]
 
 // Draws the home page.
 function showPage() {
@@ -30,7 +53,7 @@ describe('HomePage', () => {
 
   it('shows the site name as the main heading', () => {
     // Arrange
-    serverAnswers('never')
+    serverAnswers({})
 
     // Act
     showPage()
@@ -41,28 +64,24 @@ describe('HomePage', () => {
     )
   })
 
-  it('shows the loading shapes while it asks for the results', () => {
+  it('shows that the results and the vaults are loading while it asks for them', () => {
     // Arrange
-    const fetchFunction = serverAnswers('never')
+    const fetchFunction = serverAnswers({})
 
     // Act
     showPage()
 
     // Assert
-    expect(screen.getByRole('status')).toHaveTextContent('Loading the results…')
+    expect(
+      screen.getAllByRole('status').map((status) => status.textContent),
+    ).toEqual(['Loading the results…', 'Loading the vaults…'])
     expect(fetchFunction).toHaveBeenCalledWith('/api/results')
+    expect(fetchFunction).toHaveBeenCalledWith('/api/vaults')
   })
 
   it("shows the results slideshow with each vault's verdicts", async () => {
     // Arrange
-    serverAnswers(200, [
-      {
-        debateId: 1,
-        featured: true,
-        vault: { number: 11, slug: 'vault-11', title: 'The yearly choice' },
-        verdicts: [{ bot: 'gemini', verdict: 'It teaches nothing.' }],
-      },
-    ])
+    serverAnswers({ '/api/results': { status: 200, body: RESULTS } })
 
     // Act
     showPage()
@@ -75,12 +94,31 @@ describe('HomePage', () => {
       }),
     ).toBeInTheDocument()
     expect(screen.getByText('It teaches nothing.')).toBeInTheDocument()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
-  it('says the first debates are on their way when nothing is published', async () => {
+  it('lists the vaults, each linking to its debate', async () => {
     // Arrange
-    serverAnswers(200, [])
+    serverAnswers({ '/api/vaults': { status: 200, body: [VAULT_11] } })
+
+    // Act
+    showPage()
+
+    // Assert
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'The vaults' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'The yearly choice' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(VAULT_11.teaser)).toBeInTheDocument()
+  })
+
+  it('says the debates are on their way, with no vault list, when nothing is published', async () => {
+    // Arrange
+    serverAnswers({
+      '/api/results': { status: 200, body: [] },
+      '/api/vaults': { status: 200, body: [] },
+    })
 
     // Act
     showPage()
@@ -91,11 +129,18 @@ describe('HomePage', () => {
         'The first debates are on their way. Check back soon.',
       ),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'The vaults' }),
+    ).not.toBeInTheDocument()
   })
 
-  it('says plainly when the results cannot be loaded', async () => {
+  it('says plainly when the results or the vaults cannot be loaded', async () => {
     // Arrange
-    serverAnswers(502, { error: 'Could not load results' })
+    serverAnswers({
+      '/api/results': { status: 502, body: {} },
+      '/api/vaults': { status: 502, body: {} },
+    })
 
     // Act
     showPage()
@@ -104,6 +149,11 @@ describe('HomePage', () => {
     expect(
       await screen.findByText(
         'Could not load the results right now. Please try again soon.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        'Could not load the vaults right now. Please try again soon.',
       ),
     ).toBeInTheDocument()
   })

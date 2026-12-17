@@ -15,7 +15,22 @@
   color: var(--muted);
 }
 
+.loading {
+  margin: 2rem 0 0;
+  color: var(--muted);
+}
+
+.vaults {
+  margin-top: 2rem;
+}
+
+.vaults h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
 .error {
+  margin: 2rem 0 0;
   padding: var(--space);
   border: 1px dashed var(--border);
   border-radius: var(--radius);
