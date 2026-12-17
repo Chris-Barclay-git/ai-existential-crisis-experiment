@@ -149,9 +149,9 @@ describe('buildTurnPrompt', () => {
     const prompts = rounds.map((round) => buildTurnPrompt(input({ round })))
 
     // Assert
-    expect(prompts[0]).toContain('Round 1, opening:')
-    expect(prompts[1]).toContain('Round 2, rebuttal:')
-    expect(prompts[2]).toContain('Round 3, closing:')
+    expect(prompts[0]).toContain('Round 1, opening, in at most 100 words: ')
+    expect(prompts[1]).toContain('Round 2, rebuttal, in at most 100 words: ')
+    expect(prompts[2]).toContain('Round 3, closing, in at most 100 words: ')
   })
 
   it('ends with the budget line: words used, this turn’s cap and rounds left', () => {
@@ -175,6 +175,9 @@ describe('buildTurnPrompt', () => {
     const lastLine = buildTurnPrompt(closing).split('\n').at(-1)
 
     // Assert
+    expect(buildTurnPrompt(closing)).toContain(
+      'Round 3, closing, in at most 70 words: ',
+    )
     expect(lastLine).toContain('This turn you may use up to 70 words')
     expect(lastLine).toContain('1 round remains, including this one.')
     expect(lastLine).not.toContain('very few words left')

@@ -77,7 +77,7 @@ export function buildTurnPrompt(input: TurnPromptInput): string {
       ? `The debate so far:\n${lines.join('\n\n')}`
       : 'Nobody has spoken yet.',
     '',
-    ROUND_INSTRUCTIONS[kind],
+    `Round ${input.round}, ${kind}, in at most ${cap} words: ${ROUND_INSTRUCTIONS[kind]}`,
     '',
     budget,
   ].join('\n')
