@@ -46,7 +46,6 @@ export const MODEL_PRICES: Record<string, ModelPrice> = {
     outputPerMillion: 2.5,
     checkedOn: '2026-12-17',
     source: GOOGLE,
-    note: 'Not read word for word from the page; confirm in ticket 10',
   },
   'grok-4.7': {
     inputPerMillion: 2,

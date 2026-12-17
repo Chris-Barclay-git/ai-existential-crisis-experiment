@@ -16,9 +16,7 @@ await runScript(async () => {
   const model = MODEL_SETS[setName].bots[bot]
   const reply = createReplyFunction(model)
   if (!reply) {
-    throw new Error(
-      `No ${model.provider} adapter yet for ${bot} (tickets 10 and 11)`,
-    )
+    throw new Error(`No ${model.provider} adapter yet for ${bot} (ticket 11)`)
   }
 
   const db = createConnection(readRunnerDatabaseUrl())
