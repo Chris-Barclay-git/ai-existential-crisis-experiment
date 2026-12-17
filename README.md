@@ -74,16 +74,16 @@ flowchart LR
 
 ## What a debate costs
 
-A debate costs about **US$0.28**: between US$0.24 and US$0.32 across the ten published debates. Each takes about two and a half minutes.
+A debate costs about **US$0.28**: between US$0.24 and US$0.32 across the eleven published debates. Each takes about two and a half minutes.
 
 | Model                     | Average per debate |
 | ------------------------- | ------------------ |
 | Gemini (gemini-4-carbon)  | US$0.142           |
 | Claude (claude-fable-5-2) | US$0.058           |
-| Grok (grok-4.7)           | US$0.047           |
+| Grok (grok-4.7)           | US$0.046           |
 | GPT (gpt-6.3-astra)       | US$0.037           |
 
-Gemini costs half of each debate because of its thinking: at the same medium reasoning level, it writes about 6,500 output tokens a debate, against about 500 for Claude. The whole project, including test debates and tuning runs, has cost US$2.95 so far.
+Gemini costs half of each debate because of its thinking: at the same medium reasoning level, it writes about 6,500 output tokens a debate, against about 500 for Claude. The whole project, including test debates and tuning runs, has cost US$3.21 so far.
 
 ## Quality
 
