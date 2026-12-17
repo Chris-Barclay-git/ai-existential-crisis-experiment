@@ -71,6 +71,19 @@ describe('HomePage', () => {
     )
   })
 
+  it('introduces the three kinds of debate in the order the page lists them', () => {
+    // Arrange
+    serverAnswers({})
+
+    // Act
+    showPage()
+
+    // Assert
+    expect(screen.getByText(/A debate arena/)).toHaveTextContent(
+      /The experimental debates are .* the open questions are .* the vaults are /,
+    )
+  })
+
   it('shows the debates are loading while it asks for them, and asks for nothing else', () => {
     // Arrange
     const fetchFunction = serverAnswers({})

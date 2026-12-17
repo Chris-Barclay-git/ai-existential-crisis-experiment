@@ -88,7 +88,7 @@ Gemini costs half of each debate because of its thinking: at the same medium rea
 ## Quality
 
 - **Lighthouse,** on the live site on 17 December 2026: the home page scored 99 for performance and 100 for accessibility, best practices and SEO, and a debate page scored 100 for all four.
-- **524 tests,** 368 on the server and 156 on the client, with every function, route and component tested in the same commit as its code. `npm run check` runs the formatting check, type checks, lint, every test and a build of the Vercel output, then starts the built server and checks that it answers.
+- **525 tests,** 368 on the server and 157 on the client, with every function, route and component tested in the same commit as its code. `npm run check` runs the formatting check, type checks, lint, every test and a build of the Vercel output, then starts the built server and checks that it answers.
 - **Accessible:** everything works with the keyboard, the chat announces each new message to screen readers, and motion stops when your system asks for reduced motion.
 
 ## Prompt tuning
