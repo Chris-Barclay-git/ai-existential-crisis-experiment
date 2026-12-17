@@ -5,7 +5,6 @@ import {
   RETRY_MAX_TOKENS,
 } from '../data/debateSettings'
 import { MODEL_PRICES } from '../data/modelPrices'
-import { HIDDEN_INPUT_TOKENS, TOKENS_PER_WORD } from '../data/spendSettings'
 import { getDebateSpend } from '../db/getDebateSpend'
 import { getSpendByProvider } from '../db/getSpendByProvider'
 import { logSpend } from '../db/logSpend'
@@ -20,7 +19,7 @@ import { buildTurnPrompt } from './buildTurnPrompt'
 import { callWithRetries } from './callWithRetries'
 import { checkSpendCap } from './checkSpendCap'
 import { costOf } from './costOf'
-import { countWords } from './countWords'
+import { estimateInputTokens } from './estimateInputTokens'
 import { fitReply } from './fitReply'
 import { ProviderError } from './ProviderError'
 import { ROUND_KINDS } from './prompts/turnInstructions'
@@ -85,10 +84,11 @@ export async function takeTurn(input: TurnInput): Promise<TurnResult> {
     wordsUsed: input.wordsUsed,
   })
   const cap = turnWordCap(input.wordsUsed)
-  const inputTokens =
-    Math.ceil(
-      countWords(`${debate.systemPrompt} ${prompt}`) * TOKENS_PER_WORD,
-    ) + HIDDEN_INPUT_TOKENS[participant.provider]
+  const inputTokens = estimateInputTokens(
+    debate.systemPrompt,
+    prompt,
+    participant.provider,
+  )
 
   // Why the last call failed, when it kept failing.
   let failure: string | null = null
