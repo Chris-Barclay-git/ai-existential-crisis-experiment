@@ -98,15 +98,23 @@ export async function addDebateIn(
 }
 
 // Plays a whole debate with fake bots through the real orchestrator, so it ends as a draft
-// with real closing verdicts. Each bot's verdict can be set, or null to leave it out.
+// with real closing verdicts. Each bot's verdict can be set, or null to leave it out, and
+// any bot in `refuseRebuttal` refuses its round 2 turn, so it is saved as no_reply.
 export async function playFakeDebate(
   db: Knex,
   debateId: number,
   verdicts: Partial<Record<BotKey, string | null>> = {},
+  refuseRebuttal: BotKey[] = [],
 ): Promise<void> {
   const replies = Object.fromEntries(
     BOT_KEYS.map((bot) => {
       const reply: ReplyFunction = async (request) => {
+        if (
+          refuseRebuttal.includes(bot) &&
+          request.userPrompt.includes('Round 2, rebuttal')
+        ) {
+          return replyWith('', { finishReason: 'refused' })
+        }
         if (!request.userPrompt.includes('Round 3, closing')) {
           return replyWith(`${BOT_NAMES[bot]} argues. ${words(60)}`)
         }

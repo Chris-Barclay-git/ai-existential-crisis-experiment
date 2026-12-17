@@ -1,5 +1,6 @@
 import type { Knex } from 'knex'
 import type { ShownDebate } from '../types/shownDebate'
+import { visibleStatuses } from './visibleStatuses'
 
 // One debate a vault could show, as read from the database.
 interface CandidateRow {
@@ -21,10 +22,9 @@ export async function getShownDebates(
   db: Knex,
   showDrafts = false,
 ): Promise<ShownDebate[]> {
-  const statuses = showDrafts ? ['published', 'draft'] : ['published']
   const rows: CandidateRow[] = await db('debates')
     .join('vaults', 'vaults.id', 'debates.vault_id')
-    .whereIn('debates.status', statuses)
+    .whereIn('debates.status', visibleStatuses(showDrafts))
     .select(
       'debates.id',
       'debates.featured',
