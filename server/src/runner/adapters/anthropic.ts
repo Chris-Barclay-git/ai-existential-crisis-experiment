@@ -60,8 +60,7 @@ function toProviderError(error: unknown): ProviderError {
 
 // Makes the Claude bot's adapter. Claude Fable 5.2 always thinks, so its depth is set with
 // effort (the same level every bot gets, from debateSettings.ts) and no thinking setting
-// is sent. It
-// rejects a temperature, so none is sent. There is deliberately no fallback to another
+// is sent. No temperature is sent to any bot. There is deliberately no fallback to another
 // Claude model: that would break the matched set, so a refusal is saved as "no reply".
 // `client` defaults to the real SDK. Tests pass in a fake.
 export function createAnthropicReply(
