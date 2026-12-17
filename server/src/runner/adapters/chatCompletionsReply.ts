@@ -22,11 +22,15 @@ export interface ChatCompletionsOptions {
   providerName: string // used in error messages, such as "OpenAI 400: ..."
   modelId: string
   extraParams: Partial<ChatCompletionParams> // that company's own settings
+  rulesRole: 'developer' | 'system' // the role that carries the debate rules
+  // OpenAI counts reasoning inside completion_tokens; xAI reports it on top.
+  reasoningInCompletion: boolean
   getClient: () => ChatCompletionsClient // called once, on the first reply
 }
 
-// Turns a Chat Completions finish reason into the four the debate uses. A filled-in
-// refusal field, or a reply removed by the content filter, counts as refused.
+// Turns a Chat Completions finish reason into the four the debate uses. xAI also documents
+// "end_turn" for a normal finish. A filled-in refusal field, or a reply removed by the
+// content filter, counts as refused.
 function toFinishReason(
   choice: OpenAI.Chat.ChatCompletion.Choice | undefined,
 ): TurnReply['finishReason'] {
@@ -36,8 +40,11 @@ function toFinishReason(
   if (choice.message.refusal) {
     return 'refused'
   }
-  switch (choice.finish_reason) {
+  // A plain string, because xAI's "end_turn" isn't in OpenAI's own list.
+  const finishReason: string = choice.finish_reason
+  switch (finishReason) {
     case 'stop':
+    case 'end_turn':
       return 'stop'
     case 'length':
       return 'length'
@@ -68,9 +75,9 @@ function toProviderError(providerName: string, error: unknown): ProviderError {
   return new ProviderError(`${providerName}: ${message}`, null, false)
 }
 
-// Makes an adapter for any company with an OpenAI-style Chat Completions API: OpenAI now,
-// and xAI in ticket 11. Each call is stateless: the rules go as a developer message and
-// the whole turn as one user message. The client is only made when the first reply is
+// Makes an adapter for any company with an OpenAI-style Chat Completions API: OpenAI and
+// xAI. Each call is stateless: the rules go in their own message, in the role that
+// company expects, and the whole turn as one user message. The client is only made when the first reply is
 // asked for, so building the adapter never needs an API key.
 export function createChatCompletionsReply(
   options: ChatCompletionsOptions,
@@ -86,7 +93,7 @@ export function createChatCompletionsReply(
     const params: ChatCompletionParams = {
       ...settings,
       messages: [
-        { role: 'developer', content: request.systemPrompt },
+        { role: options.rulesRole, content: request.systemPrompt },
         { role: 'user', content: request.userPrompt },
       ],
     }
@@ -104,9 +111,9 @@ export function createChatCompletionsReply(
     const text =
       finishReason === 'refused' ? '' : (choice?.message.content ?? '')
 
-    // Reasoning is billed as output and included in completion_tokens. When it is
-    // reported, split it out so it is never counted twice; otherwise keep the whole
-    // figure and leave reasoning unknown.
+    // Reasoning is billed as output. When the company counts it inside completion_tokens,
+    // take it out so it is never counted twice. When reasoning isn't reported, keep the
+    // whole figure and leave reasoning unknown.
     const usage = response.usage
     const reasoning = usage?.completion_tokens_details?.reasoning_tokens
     const hasReasoning = typeof reasoning === 'number'
@@ -115,7 +122,10 @@ export function createChatCompletionsReply(
     return {
       text: text.trim(),
       inputTokens: usage?.prompt_tokens ?? 0,
-      outputTokens: hasReasoning ? completion - reasoning : completion,
+      outputTokens:
+        hasReasoning && options.reasoningInCompletion
+          ? completion - reasoning
+          : completion,
       reasoningTokens: hasReasoning ? reasoning : null,
       finishReason,
       settingsSent: settings,
