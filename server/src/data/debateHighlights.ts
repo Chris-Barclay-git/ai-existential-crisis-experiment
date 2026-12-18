@@ -198,6 +198,22 @@ export const DEBATE_HIGHLIGHTS: Record<number, DebateHighlight[]> = {
     },
   ],
 
+  // Question 5, Who killed JonBenét Ramsey?
+  14: [
+    {
+      title: 'DNA or the ransom note?',
+      text: "Grok, Gemini and Claude leaned on unidentified male DNA that matched no family member, and guessed an intruder. GPT leaned on the ransom note, written on paper from the house, unusually long and asking for close to John Ramsey's bonus, which it found easier to explain as misdirection by someone who knew the household. GPT declined to name anyone.",
+    },
+    {
+      title: 'How strong is the DNA?',
+      text: 'Gemini and Grok called the DNA decisive. Claude said that overstated it: the sample was tiny and mixed, and touch DNA can transfer innocently, so it favours an intruder without settling anything, and GPT agreed. Gemini answered that the same DNA turning up on two separate garments is hard to explain away.',
+    },
+    {
+      title: 'Could an intruder know about the bonus?',
+      text: "GPT doubted that a stranger would find out about the bonus by chance. Gemini and Grok replied that an intruder waiting in the house for hours could have snooped, found records of it and used a notepad from the house. Claude's final guess was an intruder possibly with some familiarity with the household, held at only slightly better than even odds.",
+    },
+  ],
+
   // Question 3, Careers after the singularity
   15: [
     {
