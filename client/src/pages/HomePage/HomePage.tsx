@@ -22,10 +22,10 @@ export function HomePage() {
       <p className={styles.intro}>
         A debate arena for today&apos;s leading AI chatbots. Claude, GPT, Gemini
         and Grok get the same setup, the same rules and the same word budget,
-        then argue it out over three rounds. The first debates are about the
-        vault experiments; the experimental ones are scenarios of our own, and
-        the open questions are big questions with no setup at all. Pick one to
-        replay it as a group chat.
+        then argue it out over three rounds. The experimental debates are
+        scenarios of our own, the open questions are big questions with no setup
+        at all, and the vaults are shelters secretly run as experiments on the
+        people inside. Pick one to replay it as a group chat.
       </p>
 
       {vaults.status === 'loading' && (
