@@ -40,7 +40,7 @@ describe.each(TEST_DATABASES)('seedVaults on $name', ({ connect }) => {
     ])
     expect(
       await db('vaults').where({ kind: 'question' }).pluck('slug'),
-    ).toEqual(['question-1', 'question-2'])
+    ).toEqual(['question-1', 'question-2', 'question-3', 'question-4'])
   })
 
   it('keeps one row per vault when it runs twice', async () => {
