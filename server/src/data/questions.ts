@@ -5,7 +5,9 @@ import type { VaultContent } from '../types/vault'
 // and the bots debate it with the question prompts (runner/prompts/questionPrompts.ts).
 // Chris chose the meaning of life on 17 December 2026, then asked for portfolio ideas
 // the same night, and gave the career and death questions on 18 December 2026, worded as
-// he wrote them. After changing anything here, run `npm run seed` to update the
+// he wrote them. The JonBenét Ramsey question was first run privately as a draft that
+// same day (debate 14); Chris chose to publish it after reading it, since no bot accused a
+// named person. After changing anything here, run `npm run seed` to update the
 // database.
 export const QUESTIONS: VaultContent[] = [
   {
@@ -41,5 +43,13 @@ export const QUESTIONS: VaultContent[] = [
     title: 'When we die',
     teaser: 'Four AI models on what, if anything, comes next.',
     brief: 'What happens when we die?',
+  },
+  {
+    kind: 'question',
+    number: 5,
+    slug: 'question-5',
+    title: 'Who killed JonBenét Ramsey?',
+    teaser: 'Four AI models give their best guess on an unsolved case.',
+    brief: 'What is your best guess on who killed JonBenét Ramsey?',
   },
 ]
