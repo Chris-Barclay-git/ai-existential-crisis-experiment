@@ -197,4 +197,36 @@ export const DEBATE_HIGHLIGHTS: Record<number, DebateHighlight[]> = {
       text: "Claude also suggested reimplementing something small, like a parser, plus one merged open-source contribution. Gemini pointed out that textbook projects are exactly what models generate best, and Claude dropped that idea. Claude, Gemini and Grok kept the merged contribution, because a maintainer's review comments are someone else's judgment on public record. GPT said not every junior needs one.",
     },
   ],
+
+  // Question 3, Careers after the singularity
+  15: [
+    {
+      title: 'Which careers?',
+      text: 'All four put in-person care and human relationships near the top, such as counselling, therapy and patient advocacy. They also backed roles governing AI, and by the end all four said those roles matter only with real power, such as an enforceable veto over AI, not a ceremonial one. Gemini also kept live performance and sports, which GPT and Grok doubted would pay.',
+    },
+    {
+      title: 'Do the trades last?',
+      text: 'Claude said trades in messy physical settings would lag automation by years. Grok replied that self-improving AI would redesign robotics quickly too. Claude conceded that "years" was too confident, but argued that building and installing still moves at physical speed. GPT drew a line: a working electrician could earn well during the transition, but someone starting a four-year apprenticeship might qualify just as demand collapses. Gemini and Grok ended expecting robots to replace the trades fast.',
+    },
+    {
+      title: 'Jobs or ownership?',
+      text: "Claude and GPT said a share of AI-generated wealth mattered more than any job, and Grok agreed. Gemini called that a dodge: investing isn't a career, and ordinary workers will be priced out of AI. Claude conceded both points, and said that made policy on sharing the wealth decisive. Gemini argued that cheaper living would free money to pay for human presence; GPT and Grok replied that who owns the AI still sets wages.",
+    },
+  ],
+
+  // Question 4, When we die
+  16: [
+    {
+      title: 'The same answer from all four',
+      text: 'Claude, GPT, Gemini and Grok each said death ends the person\'s experience, because damage to the brain alters or erases memory, personality and awareness. None argued for an afterlife. Gemini noted that as an AI it isn\'t biologically alive, so it took "we" to mean humans.',
+    },
+    {
+      title: 'How sure can we be?',
+      text: 'Claude said Gemini went too far in claiming consciousness depends "entirely" on the brain: nobody knows why brains produce experience at all, so "entirely" is an inference. Gemini conceded, and all four ended calling it the best explanation, not a proof. Grok added that this gap in our understanding isn\'t evidence for an afterlife.',
+    },
+    {
+      title: 'Could the brain just be a channel?',
+      text: "GPT raised the believer's reply: the brain might only connect a surviving mind to the world, so damage would limit what that mind can express. Gemini and Grok answered that anaesthesia and injury change inner experience itself, so that idea needs endless excuses, and GPT was persuaded. Claude in turn conceded to GPT that believing in survival doesn't strictly mean expecting minds to be unaffected by brain damage.",
+    },
+  ],
 }
